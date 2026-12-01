@@ -26,3 +26,4 @@ jobs:
       - run: python -B spec/examples/test_rules.py
       - run: python -B recorder-v0.1/run.py
       - run: handoff-ledger example before
+      - run: python -B examples/bridge_retry.py

@@ -78,7 +78,8 @@
               "confirmed",
               "ruled_out",
               "pending",
-              "unknown"
+              "unknown",
+              "repeated"
             ]
           },
           "minProperties": 1,
@@ -116,6 +117,13 @@
             {
               "type": "null"
             }
+          ]
+        },
+        "witness": {
+          "enum": [
+            "actor",
+            "caller",
+            "independent"
           ]
         }
       },

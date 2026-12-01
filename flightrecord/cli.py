@@ -74,7 +74,8 @@ def summary(report: case.Doc) -> str:
     lines = [f"{report['case']}  {report['status']}  |  {report['title']}",
              f"Steward: {report['steward']}    As of: {report['as_of']}"]
     for row in report["effects"]:
-        lines.append(f"  {row['id']}  {row['outcome']}  |  resource: {row['resource']}  |  {row['title']}")
+        witness = "" if row.get("witness", "undeclared") == "undeclared" else f"  |  witness: {row['witness']}"
+        lines.append(f"  {row['id']}  {row['outcome']}  |  resource: {row['resource']}  |  {row['title']}{witness}")
     lines.append(f"Snapshot: {report['snapshot']} (independent pin: {report['snapshot_pinned']})")
     return "\n".join(lines)
 

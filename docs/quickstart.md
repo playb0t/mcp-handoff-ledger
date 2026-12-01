@@ -1,6 +1,6 @@
 # Replay an operation after a lost response
 
-This guide covers the v0.1 recorder. For multi-effect cases, a local shift queue, native-source MCP adapters and archive import, use the [0.2 case guide](cases.md).
+This guide covers the v0.1 recorder. For multi-effect cases, a local shift queue, native-source MCP adapters and archive import, use the [case guide](cases.md).
 
 MCP Handoff Ledger helps a connector maintainer reconstruct what a replacement client knew when it took over an operation. The original recording can be complete even while a technician is using the same channel. Each decision therefore reports the original operation's status and a separate verdict about the observed resource, each with its own observation time.
 

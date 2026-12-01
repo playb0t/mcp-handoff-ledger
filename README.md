@@ -25,7 +25,7 @@ These commands read two cases captured on a local Git and SQLite test rig. The w
 | Revision on the channel when checked | A newer build | A newer build |
 | Case status | `open` | `effects_confirmed` |
 
-A missing reflog entry leaves the first case open. Git history can expire. A case in this version records that an effect occurred at least once; it has no notion of exactly once.
+A missing reflog entry leaves the first case open. Git history can expire. A source that counts its own records can report an effect as `repeated`. A source that cannot is able to say only that it occurred at least once; the [bridge example](docs/cases.md#a-source-with-no-witness-of-its-own) shows both.
 
 ![The release channel's reflog contains a matching entry only in the second run.](assets/diagrams/release-reflog.png)
 
@@ -48,7 +48,7 @@ The demo prints a path to an HTML queue. In the directory beside it you'll find 
 
 ## Guides
 
-- To connect a source, start with the [profile and signing example](docs/cases.md#integrate-a-source). The [MCP guide](docs/cases.md#real-transports-and-reproducible-measurement) covers the stdio provider.
+- To connect a source, start with the [profile and signing example](docs/cases.md#integrate-a-source) and the [connection worksheet](docs/cases.md#connection-worksheet). The [MCP guide](docs/cases.md#real-transports-and-reproducible-measurement) covers the stdio provider.
 - To take over a case, follow the [shift queue walkthrough](docs/cases.md#give-the-next-shift-the-case). For CI, see the [exit codes](docs/cases.md#first-use).
 - For a file reader, use the [case schema](flightrecord/case.schema.json) and [verification rules](docs/cases.md#decision-and-interchange-rules). For an older journal, use the [v0.1 quickstart](docs/quickstart.md) or [import it](docs/cases.md#read-a-v01-recording).
 - To reproduce the recorder measurements, see the [13 cases](docs/acceptance.md). The [design notes](docs/product/design.md) explain the scope of the experiment.

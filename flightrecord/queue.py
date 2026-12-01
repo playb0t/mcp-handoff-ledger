@@ -106,11 +106,12 @@ def render(reports: list[case.Doc], at: str) -> bytes:
     cards = []
     for r in reports:
         rows = "".join(f"<tr><td>{h(e['title'])}</td><td>{h(e['outcome'])}</td><td>{h(e['resource'])}</td>"
-                       f"<td>{h(e['outcome_as_of'] or 'Unknown')}</td></tr>" for e in r["effects"])
+                       f"<td>{h(e['outcome_as_of'] or 'Unknown')}</td><td>{h(e.get('witness', 'undeclared'))}</td></tr>"
+                       for e in r["effects"])
         offer = f" · Offered to {h(r['offer'])}" if r["offer"] else ""
         cards.append(f"<article><p>{h(r['case'])} · Revision {h(r['revision'])}</p><h2>{h(r['title'])}</h2>"
                      f"<strong>{h(r['status'])}</strong><p>Owner: {h(r['owner'])}{offer}</p>"
-                     f"<table><tr><th>Effect</th><th>Outcome</th><th>Resource</th><th>Outcome observed</th></tr>{rows}</table></article>")
+                     f"<table><tr><th>Effect</th><th>Outcome</th><th>Resource</th><th>Outcome observed</th><th>Witness</th></tr>{rows}</table></article>")
     style = ("body{font:16px/1.5 Inter,system-ui,sans-serif;background:#f6f7f3;color:#19352e;"
              "max-width:65rem;margin:3rem auto;padding:0 1rem}article{background:white;border:1px solid #d5ded8;"
              "padding:1.3rem;margin:1.2rem 0;overflow:auto}h1,h2{line-height:1.2}th,td{text-align:left;"

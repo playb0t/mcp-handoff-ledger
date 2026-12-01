@@ -37,6 +37,7 @@ function strictJSON(input: string): any {
                         space();
                         const k = string();
                         need(!Object.hasOwn(obj,k), "duplicate JSON key");
+                        need(/^[\x00-\x7f]*$/.test(k), "non-ASCII JSON key");
                         space(); need(input[i++] === ":", "missing colon");
                         obj[k] = value(depth + 1);
                     } else obj.push(value(depth + 1));

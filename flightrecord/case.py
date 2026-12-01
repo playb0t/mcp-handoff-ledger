@@ -15,7 +15,8 @@ from .codec import MAX_BYTES, canonical, digest
 Doc = dict[str, Any]
 FORMAT = "flight-record/case-1"
 SIGNED = "flight-record/observation-1"
-OPS = {"confirmed", "pending", "ruled_out", "unknown"}
+OPS = {"confirmed", "pending", "repeated", "ruled_out", "unknown"}
+WITNESS = {"actor", "caller", "independent"}
 RESOURCES = {"matches", "different", "unknown"}
 
 
@@ -77,7 +78,11 @@ def check_plan(plan: Doc) -> dict[str, Doc]:
     require(isinstance(profiles, dict) and 0 < len(profiles) <= 128, "invalid profile count")
     for key, profile in profiles.items():
         name(key)
-        fields(profile, "observers outcomes resources fresh_for_ms")
+        if isinstance(profile, dict) and "witness" in profile:
+            fields(profile, "observers outcomes resources fresh_for_ms witness")
+            require(isinstance(profile["witness"], str) and profile["witness"] in WITNESS, "invalid witness class")
+        else:
+            fields(profile, "observers outcomes resources fresh_for_ms")
         observers = profile["observers"]
         require(isinstance(observers, dict) and 0 < len(observers) <= 64, "profile needs observer keys")
         for observer, public in observers.items():
@@ -200,10 +205,14 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
         bodies = observations[effect["id"]]
         latest_time = max((instant(b["outcome_at"]) for b in bodies), default=None)
         latest = [b for b in bodies if instant(b["outcome_at"]) == latest_time]
-        terminal = {profile["outcomes"][b["outcome"]] for b in bodies} & {"confirmed", "ruled_out"}
+        mapped = {profile["outcomes"][b["outcome"]] for b in bodies}
+        terminal = mapped & {"confirmed", "ruled_out"}
+        repeated = "repeated" in mapped
         latest_ops = {profile["outcomes"][b["outcome"]] for b in latest}
-        if len(terminal) == 2:
+        if len(terminal) == 2 or (repeated and "ruled_out" in mapped):
             outcome = "conflict"
+        elif repeated:
+            outcome = "repeated"
         elif terminal:
             outcome = next(iter(terminal))
         elif latest_ops == {"pending"}:
@@ -225,11 +234,15 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
                 current = {profile["resources"][b["resource"]] for b in current_sources}
                 resource = next(iter(current)) if len(current) == 1 else "conflict"
                 resource_reason = "inconsistent_observations" if resource == "conflict" else "profile_mapping"
-        supporting = [b for b in bodies if profile["outcomes"][b["outcome"]] in terminal] if terminal else latest
+        if outcome == "repeated":
+            supporting = [b for b in bodies if profile["outcomes"][b["outcome"]] == "repeated"]
+        else:
+            supporting = [b for b in bodies if profile["outcomes"][b["outcome"]] in terminal] if terminal else latest
         rows.append({"id": effect["id"], "title": effect["title"], "outcome": outcome, "resource": resource,
                      "outcome_as_of": max((instant(b["outcome_at"]) for b in supporting), default=None),
                      "resource_as_of": resource_time,
                      "resource_reason": resource_reason,
+                     "witness": profile.get("witness", "undeclared"),
                      "resource_evidence": sorted(digest(b) for b in current_sources),
                      "outcome_evidence": sorted(digest(b) for b in supporting),
                      "evidence": sorted(digest(b) for b in bodies)})
@@ -237,7 +250,7 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
             timestamp = rows[-1][field]
             if timestamp is not None:
                 rows[-1][field] = timestamp.isoformat().replace("+00:00", "Z")
-    if any(r["outcome"] in {"conflict", "ruled_out"} or r["resource"] == "conflict" for r in rows):
+    if any(r["outcome"] in {"conflict", "repeated", "ruled_out"} or r["resource"] == "conflict" for r in rows):
         status = "needs_review"
     elif all(r["outcome"] == "confirmed" for r in rows):
         status = "effects_confirmed"
