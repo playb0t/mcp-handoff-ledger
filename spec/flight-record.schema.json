@@ -1,0 +1,565 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Flight Record v0.1",
+  "description": "Portable record of one operation. Semantic and trust checks are specified in verification.md.",
+  "type": "object",
+  "properties": {
+    "spec_version": {"const": "0.1"},
+    "operation_id": {"$ref": "#/$defs/operationId"},
+    "chain": {
+      "type": "array",
+      "minItems": 1,
+      "prefixItems": [{"$ref": "#/$defs/first"}],
+      "items": {"$ref": "#/$defs/later"},
+      "contains": {"properties": {"type": {"const": "RESOLUTION"}}},
+      "minContains": 0,
+      "maxContains": 1
+    }
+  },
+  "required": ["spec_version", "operation_id", "chain"],
+  "additionalProperties": false,
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "operationId": {"type": "string", "minLength": 32, "pattern": "^(?:[0-9a-f]{2})+$", "not": {"pattern": "[^0-9a-f]"}},
+    "hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "maxLength": 71},
+    "uint": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$",
+      "maxLength": 24
+    },
+    "nonce": {"type": "string", "minLength": 22, "not": {"pattern": "[^A-Za-z0-9_-]"}},
+    "signature": {"type": "string", "pattern": "^[A-Za-z0-9_-]{86}$", "maxLength": 86},
+    "evidenceRefs": {"type": "array", "items": {"$ref": "#/$defs/hash"}, "minItems": 1, "uniqueItems": true},
+    "session": {
+      "type": "object",
+      "properties": {"session_id": {"$ref": "#/$defs/text"}, "generation": {"$ref": "#/$defs/uint"}},
+      "required": ["session_id", "generation"],
+      "additionalProperties": false
+    },
+    "params": {
+      "type": "object",
+      "required": ["channel_id"],
+      "properties": {"channel_id": {"$ref": "#/$defs/text"}},
+      "$comment": "Additional parameters are declared by the executor's pinned action profile."
+    },
+    "intent": {
+      "type": "object",
+      "properties": {
+        "spec_version": {"const": "0.1"},
+        "operation_id": {"$ref": "#/$defs/operationId"},
+        "target_id": {"$ref": "#/$defs/text"},
+        "action": {"$ref": "#/$defs/text"},
+        "owner_binding": {"$ref": "#/$defs/text"},
+        "canonical_params": {"$ref": "#/$defs/params"},
+        "expires_at": {"$ref": "#/$defs/utc"},
+        "intent_hash": {"$ref": "#/$defs/hash"}
+      },
+      "required": [
+        "spec_version",
+        "operation_id",
+        "target_id",
+        "action",
+        "owner_binding",
+        "canonical_params",
+        "expires_at",
+        "intent_hash"
+      ],
+      "additionalProperties": false
+    },
+    "readChannel": {
+      "type": "object",
+      "properties": {
+        "request_id": {"$ref": "#/$defs/text"},
+        "target_id": {"$ref": "#/$defs/text"},
+        "channel_id": {"$ref": "#/$defs/text"},
+        "challenge": {"$ref": "#/$defs/nonce"},
+        "method": {"const": "read_channel"}
+      },
+      "required": ["request_id", "target_id", "channel_id", "challenge", "method"],
+      "additionalProperties": false
+    },
+    "readOperation": {
+      "type": "object",
+      "properties": {
+        "request_id": {"$ref": "#/$defs/text"},
+        "target_id": {"$ref": "#/$defs/text"},
+        "channel_id": {"$ref": "#/$defs/text"},
+        "challenge": {"$ref": "#/$defs/nonce"},
+        "method": {"const": "read_operation"},
+        "operation_id": {"$ref": "#/$defs/operationId"}
+      },
+      "required": ["request_id", "target_id", "channel_id", "challenge", "method", "operation_id"],
+      "additionalProperties": false
+    },
+    "cancelRequest": {
+      "type": "object",
+      "properties": {
+        "request_id": {"$ref": "#/$defs/text"},
+        "target_id": {"$ref": "#/$defs/text"},
+        "channel_id": {"$ref": "#/$defs/text"},
+        "challenge": {"$ref": "#/$defs/nonce"},
+        "method": {"const": "cancel_if_current"},
+        "operation_id": {"$ref": "#/$defs/operationId"},
+        "owner_binding": {"$ref": "#/$defs/text"},
+        "intent_hash": {"$ref": "#/$defs/hash"},
+        "if_current": {"$ref": "#/$defs/session"}
+      },
+      "required": [
+        "request_id",
+        "target_id",
+        "channel_id",
+        "challenge",
+        "method",
+        "operation_id",
+        "owner_binding",
+        "intent_hash",
+        "if_current"
+      ],
+      "additionalProperties": false
+    },
+    "retryRequest": {
+      "type": "object",
+      "properties": {
+        "request_id": {"$ref": "#/$defs/text"},
+        "target_id": {"$ref": "#/$defs/text"},
+        "channel_id": {"$ref": "#/$defs/text"},
+        "challenge": {"$ref": "#/$defs/nonce"},
+        "method": {"const": "start_recording"},
+        "operation_id": {"$ref": "#/$defs/operationId"},
+        "owner_binding": {"$ref": "#/$defs/text"},
+        "intent_hash": {"$ref": "#/$defs/hash"},
+        "canonical_params": {"$ref": "#/$defs/params"}
+      },
+      "required": [
+        "request_id",
+        "target_id",
+        "channel_id",
+        "challenge",
+        "method",
+        "operation_id",
+        "owner_binding",
+        "intent_hash",
+        "canonical_params"
+      ],
+      "additionalProperties": false
+    },
+    "otherRequest": {
+      "type": "object",
+      "properties": {
+        "request_id": {"$ref": "#/$defs/text"},
+        "target_id": {"$ref": "#/$defs/text"},
+        "channel_id": {"$ref": "#/$defs/text"},
+        "challenge": {"$ref": "#/$defs/nonce"},
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "not": {"enum": ["read_channel", "read_operation", "cancel_if_current", "start_recording"]}
+        }
+      },
+      "required": ["request_id", "target_id", "channel_id", "challenge", "method"],
+      "$comment": "Provider-defined request shape requires a pinned profile; storing it does not authorize dispatch."
+    },
+    "request": {
+      "oneOf": [
+        {"$ref": "#/$defs/readChannel"},
+        {"$ref": "#/$defs/readOperation"},
+        {"$ref": "#/$defs/cancelRequest"},
+        {"$ref": "#/$defs/retryRequest"},
+        {"$ref": "#/$defs/otherRequest"}
+      ]
+    },
+    "sessionObservation": {
+      "type": "object",
+      "properties": {
+        "target_id": {"$ref": "#/$defs/text"},
+        "channel_id": {"$ref": "#/$defs/text"},
+        "request_digest": {"$ref": "#/$defs/hash"},
+        "challenge": {"$ref": "#/$defs/nonce"},
+        "observed_at": {"$ref": "#/$defs/utc"},
+        "kind": {"enum": ["channel_snapshot", "operation_history"]},
+        "operation_id": {"$ref": "#/$defs/operationId"},
+        "owner_binding": {"$ref": "#/$defs/text"},
+        "intent_hash": {"$ref": "#/$defs/hash"},
+        "session_id": {"$ref": "#/$defs/text"},
+        "generation": {"$ref": "#/$defs/uint"},
+        "status": {"enum": ["active", "completed", "cancelled"]},
+        "status_since": {"$ref": "#/$defs/utc"}
+      },
+      "required": [
+        "target_id",
+        "channel_id",
+        "request_digest",
+        "challenge",
+        "observed_at",
+        "kind",
+        "operation_id",
+        "owner_binding",
+        "intent_hash",
+        "session_id",
+        "generation",
+        "status",
+        "status_since"
+      ],
+      "additionalProperties": false
+    },
+    "cancelResult": {
+      "type": "object",
+      "properties": {
+        "target_id": {"$ref": "#/$defs/text"},
+        "channel_id": {"$ref": "#/$defs/text"},
+        "request_digest": {"$ref": "#/$defs/hash"},
+        "challenge": {"$ref": "#/$defs/nonce"},
+        "observed_at": {"$ref": "#/$defs/utc"},
+        "kind": {"const": "conditional_cancel_result"},
+        "principal": {"$ref": "#/$defs/text"},
+        "authorization": {"enum": ["allowed_for_requested_owner", "denied"]},
+        "result": {"enum": ["applied", "rejected"]},
+        "reason": {"$ref": "#/$defs/text"},
+        "applied": {"type": "boolean"}
+      },
+      "required": [
+        "target_id",
+        "channel_id",
+        "request_digest",
+        "challenge",
+        "observed_at",
+        "kind",
+        "principal",
+        "authorization",
+        "result",
+        "reason",
+        "applied"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"result": {"const": "rejected"}}},
+          "then": {"properties": {"applied": {"const": false}}}
+        },
+        {
+          "if": {"properties": {"result": {"const": "applied"}}},
+          "then": {
+            "properties": {"applied": {"const": true}, "authorization": {"const": "allowed_for_requested_owner"}}
+          }
+        },
+        {
+          "if": {"properties": {"reason": {"const": "SESSION_PRECONDITION_FAILED"}}},
+          "then": {
+            "properties": {"result": {"const": "rejected"}, "authorization": {"const": "allowed_for_requested_owner"}}
+          }
+        }
+      ]
+    },
+    "profilePayload": {
+      "type": "object",
+      "properties": {
+        "target_id": {"$ref": "#/$defs/text"},
+        "channel_id": {"$ref": "#/$defs/text"},
+        "request_digest": {"$ref": "#/$defs/hash"},
+        "challenge": {"$ref": "#/$defs/nonce"},
+        "observed_at": {"$ref": "#/$defs/utc"},
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "not": {"enum": ["channel_snapshot", "operation_history", "conditional_cancel_result"]}
+        }
+      },
+      "required": ["target_id", "channel_id", "request_digest", "challenge", "observed_at", "kind"],
+      "$comment": "Additional receipt kinds require independent trust and a pinned semantic profile (e.g. registry coverage)."
+    },
+    "receipt": {
+      "type": "object",
+      "properties": {
+        "alg": {"const": "Ed25519"},
+        "key_id": {"$ref": "#/$defs/text"},
+        "payload": {
+          "oneOf": [
+            {"$ref": "#/$defs/sessionObservation"},
+            {"$ref": "#/$defs/cancelResult"},
+            {"$ref": "#/$defs/profilePayload"}
+          ]
+        },
+        "signature": {"$ref": "#/$defs/signature"}
+      },
+      "required": ["alg", "key_id", "payload", "signature"],
+      "additionalProperties": false
+    },
+    "rawObservation": {
+      "type": "object",
+      "not": {
+        "anyOf": [
+          {"required": ["alg"]},
+          {"required": ["key_id"]},
+          {"required": ["payload"]},
+          {"required": ["signature"]}
+        ]
+      },
+      "$comment": "Untrusted provider data; recognized L1 fields require authenticated collection under a pinned profile. A malformed receipt cannot use this alternative."
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "source": {"$ref": "#/$defs/text"},
+        "collector": {"$ref": "#/$defs/text"},
+        "sent_at": {"$ref": "#/$defs/utc"},
+        "received_at": {"$ref": "#/$defs/utc"},
+        "request": {"$ref": "#/$defs/request"},
+        "response": {"oneOf": [{"$ref": "#/$defs/receipt"}, {"$ref": "#/$defs/rawObservation"}]},
+        "error": {"$ref": "#/$defs/exchangeError"},
+        "verdict_ref": {"$ref": "#/$defs/hash"}
+      },
+      "required": ["source", "collector", "sent_at", "received_at", "request"],
+      "additionalProperties": false,
+      "oneOf": [
+        {"required": ["response"], "not": {"required": ["error"]}},
+        {"required": ["error"], "not": {"required": ["response"]}}
+      ],
+      "allOf": [
+        {
+          "if": {"properties": {"request": {"properties": {"method": {"const": "cancel_if_current"}}}}},
+          "then": {
+            "required": ["verdict_ref"],
+            "properties": {
+              "response": {
+                "allOf": [
+                  {"$ref": "#/$defs/receipt"},
+                  {
+                    "properties": {"payload": {"properties": {"kind": {"const": "conditional_cancel_result"}}}}
+                  }
+                ]
+              },
+              "error": {"properties": {"kind": {"const": "outcome_unknown"}}}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"request": {"properties": {"method": {"const": "read_channel"}}}}},
+          "then": {
+            "properties": {
+              "response": {
+                "not": {
+                  "required": ["payload"],
+                  "properties": {
+                    "payload": {
+                      "required": ["kind"],
+                      "properties": {"kind": {"enum": ["operation_history", "conditional_cancel_result"]}}
+                    }
+                  }
+                }
+              },
+              "error": {"properties": {"kind": {"const": "read_error"}}}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"request": {"properties": {"method": {"const": "read_operation"}}}}},
+          "then": {
+            "properties": {
+              "response": {
+                "not": {
+                  "required": ["payload"],
+                  "properties": {
+                    "payload": {
+                      "required": ["kind"],
+                      "properties": {"kind": {"enum": ["channel_snapshot", "conditional_cancel_result"]}}
+                    }
+                  }
+                }
+              },
+              "error": {"properties": {"kind": {"const": "read_error"}}}
+            }
+          }
+        }
+      ]
+    },
+    "original": {
+      "type": "object",
+      "properties": {
+        "status": {"enum": ["active", "completed", "cancelled", "not_started", "unknown"]},
+        "as_of": {"$ref": "#/$defs/utc"},
+        "time_basis": {"enum": ["executor_observation", "collector_receive"]},
+        "evidence_ref": {"$ref": "#/$defs/hash"}
+      },
+      "required": ["status", "as_of", "time_basis", "evidence_ref"],
+      "additionalProperties": false
+    },
+    "current": {
+      "type": "object",
+      "properties": {
+        "verdict": {"enum": ["CONFIRMED_OWN", "FOREIGN", "UNKNOWN", "NOT_STARTED"]},
+        "level": {"enum": ["L0", "L1", "L2"]},
+        "as_of": {"$ref": "#/$defs/utc"},
+        "time_basis": {"enum": ["executor_observation", "collector_receive"]},
+        "evidence_ref": {"$ref": "#/$defs/hash"}
+      },
+      "required": ["verdict", "level", "as_of", "time_basis", "evidence_ref"],
+      "additionalProperties": false
+    },
+    "nextAction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "observe_session",
+                "read_again",
+                "await_human_review",
+                "close_completed_operation",
+                "close_cancelled_operation"
+              ]
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"kind": {"const": "send_conditional_cancel"}, "request": {"$ref": "#/$defs/cancelRequest"}},
+          "required": ["kind", "request"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"kind": {"const": "retry_same_operation"}, "request": {"$ref": "#/$defs/retryRequest"}},
+          "required": ["kind", "request"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "verdict": {
+      "type": "object",
+      "properties": {
+        "rules_version": {"$ref": "#/$defs/text"},
+        "trust_profile": {"$ref": "#/$defs/text"},
+        "profile_digest": {"$ref": "#/$defs/hash"},
+        "evidence_refs": {"$ref": "#/$defs/evidenceRefs"},
+        "original_operation": {"$ref": "#/$defs/original"},
+        "current_resource": {"$ref": "#/$defs/current"},
+        "reason": {"$ref": "#/$defs/text"},
+        "missing_evidence": {"type": "array", "items": {"$ref": "#/$defs/text"}, "uniqueItems": true},
+        "next_action": {"$ref": "#/$defs/nextAction"}
+      },
+      "required": [
+        "rules_version",
+        "trust_profile",
+        "profile_digest",
+        "evidence_refs",
+        "original_operation",
+        "current_resource",
+        "reason",
+        "missing_evidence",
+        "next_action"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"current_resource": {"properties": {"verdict": {"const": "UNKNOWN"}}}}},
+          "then": {"properties": {"missing_evidence": {"minItems": 1}}}
+        }
+      ]
+    },
+    "resolution": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "operation_id": {"$ref": "#/$defs/operationId"},
+            "verdict_ref": {"$ref": "#/$defs/hash"},
+            "evidence_refs": {"$ref": "#/$defs/evidenceRefs"},
+            "outcome": {"const": "confirmed_completed"},
+            "completion_observed_at": {"$ref": "#/$defs/utc"}
+          },
+          "required": ["operation_id", "verdict_ref", "evidence_refs", "outcome", "completion_observed_at"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation_id": {"$ref": "#/$defs/operationId"},
+            "verdict_ref": {"$ref": "#/$defs/hash"},
+            "evidence_refs": {"$ref": "#/$defs/evidenceRefs"},
+            "outcome": {"const": "confirmed_cancelled"},
+            "cancellation_observed_at": {"$ref": "#/$defs/utc"}
+          },
+          "required": ["operation_id", "verdict_ref", "evidence_refs", "outcome", "cancellation_observed_at"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation_id": {"$ref": "#/$defs/operationId"},
+            "verdict_ref": {"$ref": "#/$defs/hash"},
+            "evidence_refs": {"$ref": "#/$defs/evidenceRefs"},
+            "outcome": {"const": "referred_to_human"},
+            "handoff_observed_at": {"$ref": "#/$defs/utc"}
+          },
+          "required": ["operation_id", "verdict_ref", "evidence_refs", "outcome", "handoff_observed_at"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "authorSignature": {
+      "type": "object",
+      "properties": {
+        "alg": {"const": "Ed25519"},
+        "key_id": {"$ref": "#/$defs/text"},
+        "signature": {"$ref": "#/$defs/signature"}
+      },
+      "required": ["alg", "key_id", "signature"],
+      "additionalProperties": false
+    },
+    "first": {
+      "type": "object",
+      "properties": {
+        "seq": {"const": 0},
+        "ts": {"$ref": "#/$defs/utc"},
+        "author": {"$ref": "#/$defs/text"},
+        "prev_hash": {"const": null},
+        "entry_hash": {"$ref": "#/$defs/hash"},
+        "author_signature": {"$ref": "#/$defs/authorSignature"},
+        "type": {"const": "INTENT"},
+        "body": {"$ref": "#/$defs/intent"}
+      },
+      "required": ["seq", "ts", "author", "prev_hash", "entry_hash", "type", "body"],
+      "additionalProperties": false
+    },
+    "later": {
+      "type": "object",
+      "properties": {
+        "seq": {"allOf": [{"$ref": "#/$defs/uint"}, {"minimum": 1}]},
+        "ts": {"$ref": "#/$defs/utc"},
+        "author": {"$ref": "#/$defs/text"},
+        "prev_hash": {"$ref": "#/$defs/hash"},
+        "entry_hash": {"$ref": "#/$defs/hash"},
+        "author_signature": {"$ref": "#/$defs/authorSignature"},
+        "type": {"enum": ["EVIDENCE", "HANDOFF_VERDICT", "RESOLUTION"]},
+        "body": {"type": "object"}
+      },
+      "required": ["seq", "ts", "author", "prev_hash", "entry_hash", "type", "body"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "EVIDENCE"}}},
+          "then": {"properties": {"body": {"$ref": "#/$defs/evidence"}}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "HANDOFF_VERDICT"}}},
+          "then": {"properties": {"body": {"$ref": "#/$defs/verdict"}}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "RESOLUTION"}}},
+          "then": {"properties": {"body": {"$ref": "#/$defs/resolution"}}}
+        }
+      ]
+    },
+    "exchangeError": {
+      "type": "object",
+      "properties": {"kind": {"enum": ["read_error", "outcome_unknown"]}, "code": {"$ref": "#/$defs/text"}},
+      "required": ["kind", "code"],
+      "additionalProperties": false
+    }
+  }
+}

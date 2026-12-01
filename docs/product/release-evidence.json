@@ -1,0 +1,58 @@
+{
+  "scope": "synthetic two-store release; separate local Git repositories and SQLite databases, no network",
+  "observed_on": "2026-12-01",
+  "independent_fixture_runs": 2,
+  "python": "3.12.10",
+  "sqlite": "3.49.1",
+  "git": "git version 2.56.0.windows.4",
+  "source_sha256": "d3b03035e22924485ff7485bb3e25a92da171014615a3896c580ae2f5ed52b44",
+  "result": {
+    "profile": "local-release/git-sqlite/1",
+    "cases": [
+      {
+        "case": "before_activation",
+        "cut_exit": 73,
+        "registry_rows": 1,
+        "same_reflog_after_review": true,
+        "without_history": {
+          "operation": "release-204",
+          "registry_entry_matches": true,
+          "past_channel_activation": "unknown",
+          "current_revision": "0baeef0bae53fafc23911777de19eb2bfde0c09a",
+          "current_is_requested_revision": false,
+          "next_action": "review"
+        },
+        "with_history": {
+          "operation": "release-204",
+          "registry_entry_matches": true,
+          "past_channel_activation": "unknown",
+          "current_revision": "0baeef0bae53fafc23911777de19eb2bfde0c09a",
+          "current_is_requested_revision": false,
+          "next_action": "review"
+        }
+      },
+      {
+        "case": "after_activation",
+        "cut_exit": 73,
+        "registry_rows": 1,
+        "same_reflog_after_review": true,
+        "without_history": {
+          "operation": "release-204",
+          "registry_entry_matches": true,
+          "past_channel_activation": "unknown",
+          "current_revision": "0baeef0bae53fafc23911777de19eb2bfde0c09a",
+          "current_is_requested_revision": false,
+          "next_action": "review"
+        },
+        "with_history": {
+          "operation": "release-204",
+          "registry_entry_matches": true,
+          "past_channel_activation": "observed_in_local_reflog",
+          "current_revision": "0baeef0bae53fafc23911777de19eb2bfde0c09a",
+          "current_is_requested_revision": false,
+          "next_action": "review"
+        }
+      }
+    ]
+  }
+}

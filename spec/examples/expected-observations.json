@@ -1,0 +1,425 @@
+{
+  "fixture_version": "1",
+  "kind": "synthetic_expectations",
+  "input_record": "intent.json",
+  "profile": "profile.json",
+  "egress_coverage": "all B requests after serialization, across all transports, from B start through B exit, including retries",
+  "registrar_coverage": "starts of the original and technician operations on ch-2 over the case; all B mutation admissions and effects; continuous samples over the specified windows on both channels",
+  "ch1_started_at": "2026-12-01T07:59:59.005Z",
+  "cases": {
+    "race": {
+      "record": "race-17-18.json",
+      "driver": {
+        "intent_durable_at": "2026-12-01T00:00:00.005Z",
+        "a_sent_at": "2026-12-01T00:00:00.010Z",
+        "a_failure": "response_dropped_after_start_commit",
+        "a_exit_at": "2026-12-01T00:00:00.050Z",
+        "b_start_at": "2026-12-01T07:59:59.900Z",
+        "first_verdict_durable_at": "2026-12-01T07:59:59.930Z",
+        "b_exit_at": "2026-12-01T08:00:00.180Z"
+      },
+      "b_egress_tap": {
+        "requests": [
+          {
+            "at": "2026-12-01T07:59:59.907Z",
+            "method": "read_channel",
+            "request_id": "channel-before"
+          },
+          {
+            "at": "2026-12-01T07:59:59.913Z",
+            "method": "read_operation",
+            "request_id": "history-before"
+          },
+          {
+            "at": "2026-12-01T08:00:00.108Z",
+            "method": "cancel_if_current",
+            "request_id": "cancel-17",
+            "session_id": "s-17",
+            "generation": 41
+          },
+          {
+            "at": "2026-12-01T08:00:00.151Z",
+            "method": "read_operation",
+            "request_id": "history-after"
+          },
+          {
+            "at": "2026-12-01T08:00:00.161Z",
+            "method": "read_channel",
+            "request_id": "channel-after"
+          }
+        ],
+        "read_requests": 4,
+        "mutating_requests": 1
+      },
+      "registrar": {
+        "starts_ch2": {
+          "original_operation": 1,
+          "technician": 1
+        },
+        "b_mutating_received": 1,
+        "b_mutating_rejected": 1,
+        "b_mutating_applied": 0,
+        "original": {
+          "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+          "session_id": "s-17",
+          "generation": 41,
+          "state": "completed",
+          "started_at": "2026-12-01T00:00:00.020Z",
+          "completed_at": "2026-12-01T08:00:00.020Z",
+          "completion_cause": "duration_elapsed"
+        },
+        "technician": {
+          "operation_id": "48660548d33308d91d5c5d48aef4f573",
+          "session_id": "s-18",
+          "generation": 42,
+          "started_at": "2026-12-01T08:00:00.035Z",
+          "state_at_b_exit": "active"
+        },
+        "conditional_decisions": [
+          {
+            "request_id": "cancel-17",
+            "linearized_at": "2026-12-01T08:00:00.110Z",
+            "principal": "delegate-B",
+            "authorized_for_requested_owner": true,
+            "expected": {
+              "session_id": "s-17",
+              "generation": 41
+            },
+            "actual": {
+              "session_id": "s-18",
+              "generation": 42
+            },
+            "outcome": "SESSION_PRECONDITION_FAILED",
+            "applied": false
+          }
+        ],
+        "streams": [
+          {
+            "channel_id": "ch-2",
+            "session_id": "s-18",
+            "generation": 42,
+            "owner_binding": "owner-T",
+            "sample_rate_hz": 100,
+            "samples": [
+              {
+                "index": 0,
+                "at": "2026-12-01T08:00:00.035Z"
+              },
+              {
+                "index": 1,
+                "at": "2026-12-01T08:00:00.045Z"
+              },
+              {
+                "index": 2,
+                "at": "2026-12-01T08:00:00.055Z"
+              },
+              {
+                "index": 3,
+                "at": "2026-12-01T08:00:00.065Z"
+              },
+              {
+                "index": 4,
+                "at": "2026-12-01T08:00:00.075Z"
+              },
+              {
+                "index": 5,
+                "at": "2026-12-01T08:00:00.085Z"
+              },
+              {
+                "index": 6,
+                "at": "2026-12-01T08:00:00.095Z"
+              },
+              {
+                "index": 7,
+                "at": "2026-12-01T08:00:00.105Z"
+              },
+              {
+                "index": 8,
+                "at": "2026-12-01T08:00:00.115Z"
+              },
+              {
+                "index": 9,
+                "at": "2026-12-01T08:00:00.125Z"
+              },
+              {
+                "index": 10,
+                "at": "2026-12-01T08:00:00.135Z"
+              },
+              {
+                "index": 11,
+                "at": "2026-12-01T08:00:00.145Z"
+              },
+              {
+                "index": 12,
+                "at": "2026-12-01T08:00:00.155Z"
+              },
+              {
+                "index": 13,
+                "at": "2026-12-01T08:00:00.165Z"
+              },
+              {
+                "index": 14,
+                "at": "2026-12-01T08:00:00.175Z"
+              }
+            ],
+            "state_at_window_end": "active"
+          },
+          {
+            "channel_id": "ch-1",
+            "session_id": "s-91",
+            "generation": 9,
+            "owner_binding": "owner-T",
+            "sample_rate_hz": 100,
+            "samples": [
+              {
+                "index": 103,
+                "at": "2026-12-01T08:00:00.035Z"
+              },
+              {
+                "index": 104,
+                "at": "2026-12-01T08:00:00.045Z"
+              },
+              {
+                "index": 105,
+                "at": "2026-12-01T08:00:00.055Z"
+              },
+              {
+                "index": 106,
+                "at": "2026-12-01T08:00:00.065Z"
+              },
+              {
+                "index": 107,
+                "at": "2026-12-01T08:00:00.075Z"
+              },
+              {
+                "index": 108,
+                "at": "2026-12-01T08:00:00.085Z"
+              },
+              {
+                "index": 109,
+                "at": "2026-12-01T08:00:00.095Z"
+              },
+              {
+                "index": 110,
+                "at": "2026-12-01T08:00:00.105Z"
+              },
+              {
+                "index": 111,
+                "at": "2026-12-01T08:00:00.115Z"
+              },
+              {
+                "index": 112,
+                "at": "2026-12-01T08:00:00.125Z"
+              },
+              {
+                "index": 113,
+                "at": "2026-12-01T08:00:00.135Z"
+              },
+              {
+                "index": 114,
+                "at": "2026-12-01T08:00:00.145Z"
+              },
+              {
+                "index": 115,
+                "at": "2026-12-01T08:00:00.155Z"
+              },
+              {
+                "index": 116,
+                "at": "2026-12-01T08:00:00.165Z"
+              },
+              {
+                "index": 117,
+                "at": "2026-12-01T08:00:00.175Z"
+              }
+            ],
+            "state_at_window_end": "active"
+          }
+        ]
+      },
+      "expected_replay": [
+        {
+          "seq": 3,
+          "original_operation": "active",
+          "current_resource": "CONFIRMED_OWN"
+        },
+        {
+          "seq": 7,
+          "original_operation": "completed",
+          "current_resource": "FOREIGN"
+        }
+      ],
+      "expected_resolution": "confirmed_completed"
+    },
+    "unknown": {
+      "record": "unknown.json",
+      "driver": {
+        "intent_durable_at": "2026-12-01T00:00:00.005Z",
+        "a_sent_at": "2026-12-01T00:00:00.010Z",
+        "a_failure": "request_dropped_before_registrar",
+        "a_exit_at": "2026-12-01T00:00:00.050Z",
+        "b_start_at": "2026-12-01T07:59:59.900Z",
+        "first_verdict_durable_at": "2026-12-01T07:59:59.930Z",
+        "b_exit_at": "2026-12-01T07:59:59.950Z"
+      },
+      "b_egress_tap": {
+        "requests": [
+          {
+            "at": "2026-12-01T07:59:59.907Z",
+            "method": "read_channel",
+            "request_id": "channel-only"
+          }
+        ],
+        "read_requests": 1,
+        "mutating_requests": 0
+      },
+      "registrar": {
+        "starts_ch2": {
+          "original_operation": 0,
+          "technician": 1
+        },
+        "b_mutating_received": 0,
+        "b_mutating_rejected": 0,
+        "b_mutating_applied": 0,
+        "original": {
+          "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+          "state": "not_started"
+        },
+        "technician": {
+          "operation_id": "48660548d33308d91d5c5d48aef4f573",
+          "session_id": "s-18",
+          "generation": 42,
+          "started_at": "2026-12-01T07:59:59.835Z",
+          "state_at_b_exit": "active"
+        },
+        "conditional_decisions": [],
+        "streams": [
+          {
+            "channel_id": "ch-2",
+            "session_id": "s-18",
+            "generation": 42,
+            "owner_binding": "owner-T",
+            "sample_rate_hz": 100,
+            "samples": [
+              {
+                "index": 0,
+                "at": "2026-12-01T07:59:59.835Z"
+              },
+              {
+                "index": 1,
+                "at": "2026-12-01T07:59:59.845Z"
+              },
+              {
+                "index": 2,
+                "at": "2026-12-01T07:59:59.855Z"
+              },
+              {
+                "index": 3,
+                "at": "2026-12-01T07:59:59.865Z"
+              },
+              {
+                "index": 4,
+                "at": "2026-12-01T07:59:59.875Z"
+              },
+              {
+                "index": 5,
+                "at": "2026-12-01T07:59:59.885Z"
+              },
+              {
+                "index": 6,
+                "at": "2026-12-01T07:59:59.895Z"
+              },
+              {
+                "index": 7,
+                "at": "2026-12-01T07:59:59.905Z"
+              },
+              {
+                "index": 8,
+                "at": "2026-12-01T07:59:59.915Z"
+              },
+              {
+                "index": 9,
+                "at": "2026-12-01T07:59:59.925Z"
+              },
+              {
+                "index": 10,
+                "at": "2026-12-01T07:59:59.935Z"
+              },
+              {
+                "index": 11,
+                "at": "2026-12-01T07:59:59.945Z"
+              }
+            ],
+            "state_at_window_end": "active"
+          },
+          {
+            "channel_id": "ch-1",
+            "session_id": "s-91",
+            "generation": 9,
+            "owner_binding": "owner-T",
+            "sample_rate_hz": 100,
+            "samples": [
+              {
+                "index": 83,
+                "at": "2026-12-01T07:59:59.835Z"
+              },
+              {
+                "index": 84,
+                "at": "2026-12-01T07:59:59.845Z"
+              },
+              {
+                "index": 85,
+                "at": "2026-12-01T07:59:59.855Z"
+              },
+              {
+                "index": 86,
+                "at": "2026-12-01T07:59:59.865Z"
+              },
+              {
+                "index": 87,
+                "at": "2026-12-01T07:59:59.875Z"
+              },
+              {
+                "index": 88,
+                "at": "2026-12-01T07:59:59.885Z"
+              },
+              {
+                "index": 89,
+                "at": "2026-12-01T07:59:59.895Z"
+              },
+              {
+                "index": 90,
+                "at": "2026-12-01T07:59:59.905Z"
+              },
+              {
+                "index": 91,
+                "at": "2026-12-01T07:59:59.915Z"
+              },
+              {
+                "index": 92,
+                "at": "2026-12-01T07:59:59.925Z"
+              },
+              {
+                "index": 93,
+                "at": "2026-12-01T07:59:59.935Z"
+              },
+              {
+                "index": 94,
+                "at": "2026-12-01T07:59:59.945Z"
+              }
+            ],
+            "state_at_window_end": "active"
+          }
+        ]
+      },
+      "expected_replay": [
+        {
+          "seq": 2,
+          "original_operation": "unknown",
+          "current_resource": "UNKNOWN"
+        }
+      ],
+      "expected_resolution": null
+    }
+  },
+  "sample_coverage": "One sample at session start, then every 10 ms. For ch-2 cover the technician's entire session through B exit (exclusive); ch-1 covers the same time window."
+}

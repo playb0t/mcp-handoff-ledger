@@ -1,0 +1,568 @@
+{
+  "recorded_on": "2026-12-01",
+  "transport": "local subprocess pipes",
+  "clock": "simulated",
+  "python": "3.12.10",
+  "node": "v26.13.1",
+  "cases": [
+    {
+      "case": "race",
+      "result": "PASS",
+      "own_starts": 1,
+      "technician_starts": 1,
+      "b_reads": 4,
+      "b_mutations_sent": 1,
+      "b_mutations_received": 1,
+      "rejected": 1,
+      "applied": 0,
+      "replayed_by_A": [
+        {
+          "seq": 3,
+          "original_operation": "active",
+          "current_resource": "CONFIRMED_OWN"
+        },
+        {
+          "seq": 7,
+          "original_operation": "completed",
+          "current_resource": "FOREIGN"
+        }
+      ],
+      "resolution": "confirmed_completed",
+      "observation_age_at_guard_ms": 200,
+      "streams": {
+        "ch-1": {
+          "session_id": "s-91",
+          "generation": 9,
+          "owner": "owner-T",
+          "first": 103,
+          "last": 117,
+          "count": 15,
+          "gaps": 0,
+          "state": "active"
+        },
+        "ch-2": {
+          "session_id": "s-18",
+          "generation": 42,
+          "owner": "owner-T",
+          "first": 0,
+          "last": 14,
+          "count": 15,
+          "gaps": 0,
+          "state": "active"
+        }
+      }
+    },
+    {
+      "case": "unknown",
+      "result": "PASS",
+      "own_starts": 0,
+      "technician_starts": 1,
+      "b_reads": 1,
+      "b_mutations_sent": 0,
+      "b_mutations_received": 0,
+      "rejected": 0,
+      "applied": 0,
+      "replayed_by_A": [
+        {
+          "seq": 2,
+          "original_operation": "unknown",
+          "current_resource": "UNKNOWN"
+        }
+      ],
+      "resolution": null,
+      "observation_age_at_guard_ms": null,
+      "streams": {
+        "ch-1": {
+          "session_id": "s-91",
+          "generation": 9,
+          "owner": "owner-T",
+          "first": 83,
+          "last": 94,
+          "count": 12,
+          "gaps": 0,
+          "state": "active"
+        },
+        "ch-2": {
+          "session_id": "s-18",
+          "generation": 42,
+          "owner": "owner-T",
+          "first": 0,
+          "last": 11,
+          "count": 12,
+          "gaps": 0,
+          "state": "active"
+        }
+      }
+    },
+    {
+      "case": "same-id",
+      "result": "PASS",
+      "own_starts": 1,
+      "technician_starts": 0,
+      "b_reads": 5,
+      "b_mutations_sent": 1,
+      "b_mutations_received": 1,
+      "rejected": 1,
+      "applied": 0,
+      "replayed_by_A": [
+        {
+          "seq": 3,
+          "original_operation": "active",
+          "current_resource": "CONFIRMED_OWN"
+        },
+        {
+          "seq": 7,
+          "original_operation": "active",
+          "current_resource": "CONFIRMED_OWN"
+        }
+      ],
+      "resolution": null,
+      "observation_age_at_guard_ms": 200,
+      "streams": {
+        "ch-2": {
+          "session_id": "s-17",
+          "generation": 42,
+          "owner": "owner-A",
+          "first": 0,
+          "last": 17,
+          "count": 18,
+          "gaps": 0,
+          "state": "active"
+        },
+        "ch-1": {
+          "session_id": "s-91",
+          "generation": 9,
+          "owner": "owner-T",
+          "first": 100,
+          "last": 117,
+          "count": 18,
+          "gaps": 0,
+          "state": "active"
+        }
+      }
+    },
+    {
+      "case": "observe",
+      "result": "PASS",
+      "own_starts": 1,
+      "technician_starts": 0,
+      "b_reads": 3,
+      "b_mutations_sent": 0,
+      "b_mutations_received": 0,
+      "rejected": 0,
+      "applied": 0,
+      "replayed_by_A": [
+        {
+          "seq": 3,
+          "original_operation": "active",
+          "current_resource": "CONFIRMED_OWN"
+        }
+      ],
+      "resolution": null,
+      "observation_age_at_guard_ms": null,
+      "streams": {
+        "ch-2": {
+          "session_id": "s-17",
+          "generation": 41,
+          "owner": "owner-A",
+          "first": 2879898,
+          "last": 2879992,
+          "count": 95,
+          "gaps": 0,
+          "state": "active"
+        },
+        "ch-1": {
+          "session_id": "s-91",
+          "generation": 9,
+          "owner": "owner-T",
+          "first": 0,
+          "last": 94,
+          "count": 95,
+          "gaps": 0,
+          "state": "active"
+        }
+      }
+    },
+    {
+      "case": "foreign",
+      "result": "PASS",
+      "own_starts": 0,
+      "technician_starts": 1,
+      "b_reads": 2,
+      "b_mutations_sent": 0,
+      "b_mutations_received": 0,
+      "rejected": 0,
+      "applied": 0,
+      "replayed_by_A": [
+        {
+          "seq": 3,
+          "original_operation": "not_started",
+          "current_resource": "FOREIGN"
+        }
+      ],
+      "resolution": null,
+      "observation_age_at_guard_ms": null,
+      "streams": {
+        "ch-1": {
+          "session_id": "s-91",
+          "generation": 9,
+          "owner": "owner-T",
+          "first": 83,
+          "last": 94,
+          "count": 12,
+          "gaps": 0,
+          "state": "active"
+        },
+        "ch-2": {
+          "session_id": "s-18",
+          "generation": 42,
+          "owner": "owner-T",
+          "first": 0,
+          "last": 11,
+          "count": 12,
+          "gaps": 0,
+          "state": "active"
+        }
+      }
+    },
+    {
+      "case": "cancel-own",
+      "result": "PASS",
+      "own_starts": 1,
+      "technician_starts": 0,
+      "b_reads": 4,
+      "b_mutations_sent": 1,
+      "b_mutations_received": 1,
+      "rejected": 0,
+      "applied": 1,
+      "replayed_by_A": [
+        {
+          "seq": 3,
+          "original_operation": "active",
+          "current_resource": "CONFIRMED_OWN"
+        },
+        {
+          "seq": 7,
+          "original_operation": "cancelled",
+          "current_resource": "UNKNOWN"
+        }
+      ],
+      "resolution": "confirmed_cancelled",
+      "observation_age_at_guard_ms": 10,
+      "streams": {
+        "ch-1": {
+          "session_id": "s-91",
+          "generation": 9,
+          "owner": "owner-T",
+          "first": 0,
+          "last": 94,
+          "count": 95,
+          "gaps": 0,
+          "state": "active"
+        }
+      }
+    },
+    {
+      "case": "absence-race",
+      "result": "PASS",
+      "own_starts": 1,
+      "technician_starts": 0,
+      "b_reads": 5,
+      "b_mutations_sent": 1,
+      "b_mutations_received": 1,
+      "rejected": 0,
+      "applied": 1,
+      "replayed_by_A": [
+        {
+          "seq": 3,
+          "original_operation": "not_started",
+          "current_resource": "NOT_STARTED"
+        },
+        {
+          "seq": 7,
+          "original_operation": "active",
+          "current_resource": "CONFIRMED_OWN"
+        }
+      ],
+      "resolution": null,
+      "observation_age_at_guard_ms": null,
+      "streams": {
+        "ch-1": {
+          "session_id": "s-91",
+          "generation": 9,
+          "owner": "owner-T",
+          "first": 92,
+          "last": 94,
+          "count": 3,
+          "gaps": 0,
+          "state": "active"
+        },
+        "ch-2": {
+          "session_id": "s-17",
+          "generation": 41,
+          "owner": "owner-A",
+          "first": 0,
+          "last": 2,
+          "count": 3,
+          "gaps": 0,
+          "state": "active"
+        }
+      }
+    },
+    {
+      "case": "absence-gap",
+      "result": "PASS",
+      "own_starts": 0,
+      "technician_starts": 0,
+      "b_reads": 2,
+      "b_mutations_sent": 0,
+      "b_mutations_received": 0,
+      "rejected": 0,
+      "applied": 0,
+      "replayed_by_A": [
+        {
+          "seq": 3,
+          "original_operation": "unknown",
+          "current_resource": "UNKNOWN"
+        }
+      ],
+      "resolution": null,
+      "observation_age_at_guard_ms": null,
+      "streams": {
+        "ch-1": {
+          "session_id": "s-91",
+          "generation": 9,
+          "owner": "owner-T",
+          "first": 0,
+          "last": 94,
+          "count": 95,
+          "gaps": 0,
+          "state": "active"
+        }
+      }
+    },
+    {
+      "case": "l1",
+      "result": "PASS",
+      "own_starts": 1,
+      "technician_starts": 0,
+      "b_reads": 3,
+      "b_mutations_sent": 0,
+      "b_mutations_received": 0,
+      "rejected": 0,
+      "applied": 0,
+      "replayed_by_A": [
+        {
+          "seq": 3,
+          "original_operation": "active",
+          "current_resource": "CONFIRMED_OWN"
+        }
+      ],
+      "resolution": null,
+      "observation_age_at_guard_ms": null,
+      "streams": {
+        "ch-2": {
+          "session_id": "s-17",
+          "generation": 41,
+          "owner": "owner-A",
+          "first": 2879898,
+          "last": 2879992,
+          "count": 95,
+          "gaps": 0,
+          "state": "active"
+        },
+        "ch-1": {
+          "session_id": "s-91",
+          "generation": 9,
+          "owner": "owner-T",
+          "first": 0,
+          "last": 94,
+          "count": 95,
+          "gaps": 0,
+          "state": "active"
+        }
+      }
+    },
+    {
+      "case": "l1-incomplete",
+      "result": "PASS",
+      "own_starts": 1,
+      "technician_starts": 0,
+      "b_reads": 2,
+      "b_mutations_sent": 0,
+      "b_mutations_received": 0,
+      "rejected": 0,
+      "applied": 0,
+      "replayed_by_A": [
+        {
+          "seq": 3,
+          "original_operation": "active",
+          "current_resource": "UNKNOWN"
+        }
+      ],
+      "resolution": null,
+      "observation_age_at_guard_ms": null,
+      "streams": {
+        "ch-2": {
+          "session_id": "s-17",
+          "generation": 41,
+          "owner": "owner-A",
+          "first": 2879898,
+          "last": 2879992,
+          "count": 95,
+          "gaps": 0,
+          "state": "active"
+        },
+        "ch-1": {
+          "session_id": "s-91",
+          "generation": 9,
+          "owner": "owner-T",
+          "first": 0,
+          "last": 94,
+          "count": 95,
+          "gaps": 0,
+          "state": "active"
+        }
+      }
+    },
+    {
+      "case": "read-only",
+      "result": "PASS",
+      "own_starts": 1,
+      "technician_starts": 0,
+      "b_reads": 3,
+      "b_mutations_sent": 0,
+      "b_mutations_received": 0,
+      "rejected": 0,
+      "applied": 0,
+      "replayed_by_A": [
+        {
+          "seq": 3,
+          "original_operation": "active",
+          "current_resource": "CONFIRMED_OWN"
+        }
+      ],
+      "resolution": null,
+      "observation_age_at_guard_ms": null,
+      "streams": {
+        "ch-2": {
+          "session_id": "s-17",
+          "generation": 41,
+          "owner": "owner-A",
+          "first": 2879898,
+          "last": 2879992,
+          "count": 95,
+          "gaps": 0,
+          "state": "active"
+        },
+        "ch-1": {
+          "session_id": "s-91",
+          "generation": 9,
+          "owner": "owner-T",
+          "first": 0,
+          "last": 94,
+          "count": 95,
+          "gaps": 0,
+          "state": "active"
+        }
+      }
+    },
+    {
+      "case": "l1-cancel",
+      "result": "PASS",
+      "own_starts": 1,
+      "technician_starts": 0,
+      "b_reads": 4,
+      "b_mutations_sent": 1,
+      "b_mutations_received": 1,
+      "rejected": 0,
+      "applied": 1,
+      "replayed_by_A": [
+        {
+          "seq": 3,
+          "original_operation": "active",
+          "current_resource": "CONFIRMED_OWN"
+        },
+        {
+          "seq": 7,
+          "original_operation": "cancelled",
+          "current_resource": "UNKNOWN"
+        }
+      ],
+      "resolution": "confirmed_cancelled",
+      "observation_age_at_guard_ms": 10,
+      "streams": {
+        "ch-1": {
+          "session_id": "s-91",
+          "generation": 9,
+          "owner": "owner-T",
+          "first": 0,
+          "last": 94,
+          "count": 95,
+          "gaps": 0,
+          "state": "active"
+        }
+      }
+    },
+    {
+      "case": "read-reconnect",
+      "result": "PASS",
+      "own_starts": 1,
+      "technician_starts": 0,
+      "b_reads": 4,
+      "b_mutations_sent": 0,
+      "b_mutations_received": 0,
+      "rejected": 0,
+      "applied": 0,
+      "replayed_by_A": [
+        {
+          "seq": 2,
+          "original_operation": "unknown",
+          "current_resource": "UNKNOWN"
+        },
+        {
+          "seq": 5,
+          "original_operation": "active",
+          "current_resource": "CONFIRMED_OWN"
+        }
+      ],
+      "resolution": null,
+      "observation_age_at_guard_ms": null,
+      "streams": {
+        "ch-2": {
+          "session_id": "s-17",
+          "generation": 41,
+          "owner": "owner-A",
+          "first": 2879898,
+          "last": 2879992,
+          "count": 95,
+          "gaps": 0,
+          "state": "active"
+        },
+        "ch-1": {
+          "session_id": "s-91",
+          "generation": 9,
+          "owner": "owner-T",
+          "first": 0,
+          "last": 94,
+          "count": 95,
+          "gaps": 0,
+          "state": "active"
+        }
+      }
+    }
+  ],
+  "controls": [
+    "changed_intent",
+    "reordered_entries",
+    "truncated_at_retained_head",
+    "altered_signature_rehashed_chain",
+    "stale_receipt",
+    "concurrent_writer",
+    "cut_before_replace",
+    "read_credential_denied_at_registrar",
+    "cross_language_unicode_key_order_and_changed_parameter",
+    "check_examples.py",
+    "test_rules.py"
+  ]
+}

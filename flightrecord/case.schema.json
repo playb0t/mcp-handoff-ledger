@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Flight Record multi-effect case version 1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "flight-record/case-1"
+    },
+    "plan": {
+      "$ref": "#/$defs/plan"
+    },
+    "receipts": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/receipt"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "plan",
+    "receipts"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_./:-]{0,127}$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "subject": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/label"
+      },
+      "minProperties": 1,
+      "maxProperties": 64
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "observers": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "minProperties": 1,
+          "maxProperties": 64
+        },
+        "outcomes": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "enum": [
+              "confirmed",
+              "ruled_out",
+              "pending",
+              "unknown"
+            ]
+          },
+          "minProperties": 1,
+          "maxProperties": 64
+        },
+        "resources": {
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/id"
+              },
+              "additionalProperties": {
+                "enum": [
+                  "matches",
+                  "different",
+                  "unknown"
+                ]
+              },
+              "minProperties": 1,
+              "maxProperties": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fresh_for_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 31536000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "observers",
+        "outcomes",
+        "resources",
+        "fresh_for_ms"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "resources": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "fresh_for_ms": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "fresh_for_ms": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "effect": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/label"
+        },
+        "profile": {
+          "$ref": "#/$defs/id"
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "profile",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/label"
+        },
+        "steward": {
+          "$ref": "#/$defs/label"
+        },
+        "profiles": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/profile"
+          },
+          "minProperties": 1,
+          "maxProperties": 128
+        },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1024,
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "steward",
+        "profiles",
+        "effects"
+      ],
+      "additionalProperties": false
+    },
+    "observation": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "flight-record/observation-1"
+        },
+        "plan": {
+          "$ref": "#/$defs/digest"
+        },
+        "effect": {
+          "$ref": "#/$defs/id"
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
+        "observer": {
+          "$ref": "#/$defs/id"
+        },
+        "at": {
+          "$ref": "#/$defs/utc"
+        },
+        "outcome_at": {
+          "$ref": "#/$defs/utc"
+        },
+        "resource_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/utc"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "$ref": "#/$defs/id"
+        },
+        "resource": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "facts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/label"
+          },
+          "minProperties": 0,
+          "maxProperties": 64
+        }
+      },
+      "required": [
+        "type",
+        "plan",
+        "effect",
+        "subject",
+        "observer",
+        "at",
+        "outcome_at",
+        "resource_at",
+        "outcome",
+        "resource",
+        "facts"
+      ],
+      "additionalProperties": false
+    },
+    "receipt": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "$ref": "#/$defs/observation"
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "required": [
+        "body",
+        "signature"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

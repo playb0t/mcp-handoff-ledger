@@ -1,0 +1,144 @@
+"""Command-line tools for creating, handing off and reviewing case snapshots."""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from . import __version__, case
+from . import queue
+from .codec import digest, publish, read, write_json
+
+
+def parser() -> argparse.ArgumentParser:
+    root = argparse.ArgumentParser(prog="handoff-ledger", description="MCP Handoff Ledger. A black box for agent operations.")
+    root.add_argument("--version", action="version", version=__version__)
+    commands = root.add_subparsers(dest="command", required=True)
+    sample = commands.add_parser("example", help="review a bundled, measured release case offline")
+    sample.add_argument("window", choices=("before", "after"))
+    sample.add_argument("--out", type=Path, help="optionally export the public case file")
+    sample.add_argument("--json", action="store_true")
+    keygen = commands.add_parser("keygen", help="create a private observer key and print its public key")
+    keygen.add_argument("--out", type=Path, required=True)
+    init = commands.add_parser("init", help="create an empty case from an independently trusted plan")
+    init.add_argument("plan", type=Path)
+    init.add_argument("--out", type=Path, required=True)
+    attach = commands.add_parser("attest", help="sign one native observation and create a new case snapshot")
+    attach.add_argument("bundle", type=Path)
+    attach.add_argument("observation", type=Path)
+    attach.add_argument("--effect", required=True)
+    attach.add_argument("--observer", required=True)
+    attach.add_argument("--key", type=Path, required=True)
+    attach.add_argument("--at", help="receipt availability time (UTC, defaults to now)")
+    attach.add_argument("--out", type=Path, required=True)
+    join = commands.add_parser("merge", help="reconcile snapshots of the same original plan")
+    join.add_argument("bundles", type=Path, nargs="+")
+    join.add_argument("--out", type=Path, required=True)
+    review = commands.add_parser("review", help="replay all required effects at a point in time")
+    review.add_argument("bundle", type=Path)
+    review.add_argument("--at", help="UTC cutoff (defaults to now)")
+    review.add_argument("--json", action="store_true")
+    review.add_argument("--require-complete", action="store_true", help="return 3 for open or disputed cases")
+    for cmd in (attach, join, review):
+        cmd.add_argument("--anchor", required=True, help="plan digest received from the plan owner")
+    review.add_argument("--snapshot", help="independently retained digest of the complete snapshot")
+    serve = commands.add_parser("serve", help="offer this local case via read-only MCP stdio")
+    serve.add_argument("bundle", type=Path)
+    serve.add_argument("--anchor", required=True)
+    serve.add_argument("--snapshot")
+    provider = commands.add_parser("provider", help="serve one pinned Git or SQLite effect over MCP stdio")
+    provider.add_argument("bundle", type=Path)
+    provider.add_argument("--anchor", required=True)
+    provider.add_argument("--effect", required=True)
+    provider.add_argument("--kind", choices=("sqlite", "git"), required=True)
+    provider.add_argument("--source", type=Path, required=True)
+    provider.add_argument("--key", type=Path, required=True)
+    provider.add_argument("--history", action="store_true", help="consult the trusted local Git reflog")
+    collect = commands.add_parser("collect", help="obtain a fresh signed receipt through MCP stdio")
+    collect.add_argument("--bundle", type=Path, required=True)
+    collect.add_argument("--anchor", required=True)
+    collect.add_argument("--effect", required=True)
+    collect.add_argument("--out", type=Path, required=True)
+    collect.add_argument("server", nargs=argparse.REMAINDER, help="-- PROGRAM ARG ...")
+    queue.configure(commands.add_parser("queue", help="manage a local case queue and transfer custody"))
+    return root
+
+
+def summary(report: case.Doc) -> str:
+    lines = [f"{report['case']}  {report['status']}  |  {report['title']}",
+             f"Steward: {report['steward']}    As of: {report['as_of']}"]
+    for row in report["effects"]:
+        lines.append(f"  {row['id']}  {row['outcome']}  |  resource: {row['resource']}  |  {row['title']}")
+    lines.append(f"Snapshot: {report['snapshot']} (independent pin: {report['snapshot_pinned']})")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
+    try:
+        if args.command == "example":
+            folder = Path(__file__).parent / "samples"
+            pins = read(folder / "pins.json")[args.window]
+            bundle = read(folder / (args.window + ".json"))
+            report = case.assess(bundle, pins["anchor"], pins["at"], pins["snapshot"])
+            if args.out:
+                write_json(args.out, bundle)
+            print(json.dumps({**report, "anchor": pins["anchor"]}) if args.json else
+                  summary(report) + "\nPlan anchor: " + pins["anchor"]
+                  + "\nPins: shipped with the package; for a real handoff obtain them separately")
+            return 0
+        if args.command == "queue":
+            return queue.run(args)
+        if args.command == "keygen":
+            private = Ed25519PrivateKey.generate()
+            publish(args.out, private.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                                    serialization.NoEncryption()))
+            print(case.encode(private.public_key().public_bytes_raw()))
+            return 0
+        if args.command == "serve":
+            from .mcp_server import serve
+            serve(args.bundle, args.anchor, args.snapshot)
+            return 0
+        if args.command == "provider":
+            from .provider import serve as serve_provider
+            serve_provider(args.bundle, args.anchor, args.effect, args.kind, args.source, args.key, args.history)
+            return 0
+        if args.command == "review":
+            report = case.assess(read(args.bundle), args.anchor, args.at or case.now(), args.snapshot)
+            print(json.dumps(report, ensure_ascii=True) if args.json else summary(report))
+            return 3 if args.require_complete and report["status"] != "effects_confirmed" else 0
+        if args.command == "init":
+            bundle = case.empty(read(args.plan))
+        elif args.command == "collect":
+            from .collect import collect
+            command = args.server[1:] if args.server[:1] == ["--"] else args.server
+            bundle = asyncio.run(collect(read(args.bundle), args.anchor, args.effect, command))
+        elif args.command == "merge":
+            bundle = case.merge([read(path) for path in args.bundles], args.anchor)
+        else:
+            private = serialization.load_pem_private_key(args.key.read_bytes(), password=None)
+            case.require(isinstance(private, Ed25519PrivateKey), "expected an Ed25519 signing key")
+            bundle = case.attest(read(args.bundle), args.anchor, args.effect, args.observer, args.at or case.now(),
+                                 read(args.observation), private)
+        write_json(args.out, bundle)
+        print(json.dumps({"anchor": digest(bundle["plan"]), "snapshot": digest(bundle)}))
+        return 0
+    except (OSError, ValueError, TypeError, RecursionError, ImportError, sqlite3.Error, ExceptionGroup) as exc:
+        detail = str(exc)
+        if isinstance(exc, ExceptionGroup):
+            detail = "provider failed: " + "; ".join(str(e) or type(e).__name__ for e in exc.exceptions)
+        print(f"handoff-ledger: {detail}", file=sys.stderr)
+        return 2 if isinstance(exc, (OSError, ImportError, sqlite3.Error)) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

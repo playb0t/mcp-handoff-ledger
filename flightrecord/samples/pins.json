@@ -1,0 +1,12 @@
+{
+  "before": {
+    "anchor": "sha256:0abe71f6c3afa7ffc0bff4b45401afe0eecd3a9ea820d2d346d9bceca1ece807",
+    "snapshot": "sha256:41c4e44863f83ea7920a03fe147bd3726bc222501f56956dfcf0b782756bcab1",
+    "at": "2026-12-01T09:35:49.683644Z"
+  },
+  "after": {
+    "anchor": "sha256:5471ecc2955d312336ebcbce40a0d959d7dffb1b0338306651c5135094a59ecf",
+    "snapshot": "sha256:9eaff912043f1462dad8945faaa82edf5c33960cae9cb283d38759130d73a1d8",
+    "at": "2026-12-01T09:35:52.755153Z"
+  }
+}

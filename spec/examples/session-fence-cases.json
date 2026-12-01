@@ -1,0 +1,36 @@
+{
+  "kind": "offline_precondition_vectors",
+  "request_source": {"record": "race-17-18.json", "pointer": "/chain/3/body/next_action/request"},
+  "expected_selector": {"session_id": "s-17", "generation": 41},
+  "held_equal": [
+    "target_id", "channel_id", "operation_id", "owner_binding", "intent_hash",
+    "principal", "authorization", "intent_valid", "observation_fresh", "active"
+  ],
+  "cases": [
+    {
+      "case": "match",
+      "at_atomic_check": {"session_id": "s-17", "generation": 41},
+      "matches": true,
+      "expected_stand": {"b_sent": 1, "rejected": 0, "applied": 1}
+    },
+    {
+      "case": "id_only_changed",
+      "at_atomic_check": {"session_id": "s-18", "generation": 41},
+      "matches": false,
+      "expected_stand": {"b_sent": 1, "rejected": 1, "applied": 0}
+    },
+    {
+      "case": "id_and_generation_changed",
+      "at_atomic_check": {"session_id": "s-18", "generation": 42},
+      "matches": false,
+      "expected_stand": {"b_sent": 1, "rejected": 1, "applied": 0}
+    },
+    {
+      "case": "id_reused_generation_only_changed",
+      "at_atomic_check": {"session_id": "s-17", "generation": 42},
+      "matches": false,
+      "expected_stand": {"b_sent": 1, "rejected": 1, "applied": 0,
+                         "reason": "SESSION_PRECONDITION_FAILED", "new_generation_uninterrupted": true}
+    }
+  ]
+}

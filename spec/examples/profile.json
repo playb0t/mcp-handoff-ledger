@@ -1,0 +1,30 @@
+{
+  "profile_id": "local-recorder-L2/v1",
+  "rules_version": "FlightRecord-v0.1/examples-1",
+  "target_id": "registrar-01",
+  "channel_id": "ch-2",
+  "key_id": "registrar-fixture-key",
+  "alg": "Ed25519",
+  "public_key_raw_base64url": "HiisUnGaOFA5JargeiRSfFEPN3GnVpmQSZBnJOEpRf4",
+  "receipt_bytes": "RFC8785-UTF8(payload)",
+  "signature_encoding": "base64url-unpadded",
+  "digest": "sha256:lowercase-hex(RFC8785-UTF8(value))",
+  "minimum_for_control": "L2",
+  "max_observation_age_ms_inclusive": 500,
+  "clock_skew_ms": 0,
+  "intent_expiry_boundary": "exclusive",
+  "registry_retention_s": 86400,
+  "client_b_authorization": {
+    "principal": "delegate-B",
+    "owner_binding": "owner-A",
+    "target_id": "registrar-01",
+    "channel_id": "ch-2",
+    "valid_from": "2026-12-01T00:00:00.000Z",
+    "valid_before": "2026-12-01T12:00:00.000Z",
+    "permissions": [
+      "read_own_history",
+      "read_current_opaque_binding",
+      "cancel_own_if_current"
+    ]
+  }
+}

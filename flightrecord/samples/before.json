@@ -1,0 +1,131 @@
+{
+  "format": "flight-record/case-1",
+  "plan": {
+    "effects": [
+      {
+        "id": "register",
+        "profile": "sqlite-registry/1",
+        "subject": {
+          "artifact": "5fae8ebd795cb7f23e989b539f0f1978b82e0834",
+          "operation": "release-204",
+          "registry": "release-registry"
+        },
+        "title": "Build registered"
+      },
+      {
+        "id": "activate",
+        "profile": "git-channel/1",
+        "subject": {
+          "artifact": "5fae8ebd795cb7f23e989b539f0f1978b82e0834",
+          "channel": "refs/heads/release",
+          "operation": "release-204",
+          "repository": "application"
+        },
+        "title": "Build activated at least once"
+      }
+    ],
+    "id": "before_activation",
+    "profiles": {
+      "git-channel/1": {
+        "fresh_for_ms": 60000,
+        "observers": {
+          "channel-reader": "I9uT5kcUcrru0IqYRkj7jHpgmUQAzAKSy7-kfR4qhdo"
+        },
+        "outcomes": {
+          "activation_recorded": "confirmed",
+          "unresolved": "unknown"
+        },
+        "resources": {
+          "another": "different",
+          "desired": "matches",
+          "unavailable": "unknown"
+        }
+      },
+      "sqlite-registry/1": {
+        "fresh_for_ms": null,
+        "observers": {
+          "registry-reader": "4IyVhmnXz2R1jhOUi4uKwARiDlU0lANTjafgdEJDSKg"
+        },
+        "outcomes": {
+          "row_matches": "confirmed",
+          "unresolved": "unknown"
+        },
+        "resources": null
+      }
+    },
+    "steward": "release-engineering",
+    "title": "Register the build and activate it on the release channel"
+  },
+  "receipts": [
+    {
+      "body": {
+        "at": "2026-12-01T09:35:49.369204Z",
+        "effect": "register",
+        "facts": {
+          "lookup": "present"
+        },
+        "observer": "registry-reader",
+        "outcome": "row_matches",
+        "outcome_at": "2026-12-01T09:35:49.369204Z",
+        "plan": "sha256:0abe71f6c3afa7ffc0bff4b45401afe0eecd3a9ea820d2d346d9bceca1ece807",
+        "resource": null,
+        "resource_at": null,
+        "subject": {
+          "artifact": "5fae8ebd795cb7f23e989b539f0f1978b82e0834",
+          "operation": "release-204",
+          "registry": "release-registry"
+        },
+        "type": "flight-record/observation-1"
+      },
+      "signature": "cRi6SxnZvIjvj0_bM3laUYV2UqZ9TUNNccLGHQJlAKeb9FjhnVOTWLZMzUWtvdqmVyhM0pr1mRiqxhOwMe81Cw"
+    },
+    {
+      "body": {
+        "at": "2026-12-01T09:35:49.503581Z",
+        "effect": "activate",
+        "facts": {
+          "current_revision": "0baeef0bae53fafc23911777de19eb2bfde0c09a",
+          "history": "not_requested"
+        },
+        "observer": "channel-reader",
+        "outcome": "unresolved",
+        "outcome_at": "2026-12-01T09:35:49.503581Z",
+        "plan": "sha256:0abe71f6c3afa7ffc0bff4b45401afe0eecd3a9ea820d2d346d9bceca1ece807",
+        "resource": "another",
+        "resource_at": "2026-12-01T09:35:49.503581Z",
+        "subject": {
+          "artifact": "5fae8ebd795cb7f23e989b539f0f1978b82e0834",
+          "channel": "refs/heads/release",
+          "operation": "release-204",
+          "repository": "application"
+        },
+        "type": "flight-record/observation-1"
+      },
+      "signature": "CZ_DJSS6on1VhVFgPPin1DSp3WR1_eyGKvjf7WdKoPCFcdOB1FSvDeZ7NPpMZ4UJmjX44YDSACYZu3TPpcyLDg"
+    },
+    {
+      "body": {
+        "at": "2026-12-01T09:35:49.683644Z",
+        "effect": "activate",
+        "facts": {
+          "current_revision": "0baeef0bae53fafc23911777de19eb2bfde0c09a",
+          "history": "no_positive_match"
+        },
+        "observer": "channel-reader",
+        "outcome": "unresolved",
+        "outcome_at": "2026-12-01T09:35:49.683644Z",
+        "plan": "sha256:0abe71f6c3afa7ffc0bff4b45401afe0eecd3a9ea820d2d346d9bceca1ece807",
+        "resource": "another",
+        "resource_at": "2026-12-01T09:35:49.618437Z",
+        "subject": {
+          "artifact": "5fae8ebd795cb7f23e989b539f0f1978b82e0834",
+          "channel": "refs/heads/release",
+          "operation": "release-204",
+          "repository": "application"
+        },
+        "type": "flight-record/observation-1"
+      },
+      "signature": "xWlJIg2NeMef8T7q8rQgvQG71hlfb3dUKlUqF_uSk4l1yyGMrOfLOK5sxmrmfwiS-N7X8392NkpuuJV6IRthCA"
+    }
+  ]
+}

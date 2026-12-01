@@ -1,0 +1,345 @@
+{
+  "spec_version": "0.1",
+  "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+  "chain": [
+    {
+      "seq": 0,
+      "type": "INTENT",
+      "ts": "2026-12-01T00:00:00.000Z",
+      "author": "client-A",
+      "prev_hash": null,
+      "body": {
+        "spec_version": "0.1",
+        "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+        "target_id": "registrar-01",
+        "action": "start_recording",
+        "owner_binding": "owner-A",
+        "canonical_params": {
+          "channel_id": "ch-2",
+          "duration_s": 28800,
+          "sample_rate_hz": 100
+        },
+        "expires_at": "2026-12-01T12:00:00.000Z",
+        "intent_hash": "sha256:965299465a4b3b5e3e3041b4bb4cab317921815e77e4f66c03ec2a87a821816c"
+      },
+      "entry_hash": "sha256:4b6e879d8ea5b73dfbdb6e3f71ed53400ba5839187a5d6d90a094b43dcbe308d"
+    },
+    {
+      "seq": 1,
+      "type": "EVIDENCE",
+      "ts": "2026-12-01T07:59:59.912Z",
+      "author": "client-B",
+      "prev_hash": "sha256:4b6e879d8ea5b73dfbdb6e3f71ed53400ba5839187a5d6d90a094b43dcbe308d",
+      "body": {
+        "source": "registrar-01",
+        "collector": "client-B",
+        "sent_at": "2026-12-01T07:59:59.907Z",
+        "received_at": "2026-12-01T07:59:59.912Z",
+        "request": {
+          "request_id": "channel-before",
+          "method": "read_channel",
+          "target_id": "registrar-01",
+          "channel_id": "ch-2",
+          "challenge": "onwD7j7q9chr87oxZR_NxgGv"
+        },
+        "response": {
+          "alg": "Ed25519",
+          "key_id": "registrar-fixture-key",
+          "payload": {
+            "kind": "channel_snapshot",
+            "target_id": "registrar-01",
+            "channel_id": "ch-2",
+            "request_digest": "sha256:f622bb29edb8a3307f23fd5b8301d16c56b4d86129d881550735b176df132155",
+            "challenge": "onwD7j7q9chr87oxZR_NxgGv",
+            "observed_at": "2026-12-01T07:59:59.910Z",
+            "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+            "intent_hash": "sha256:965299465a4b3b5e3e3041b4bb4cab317921815e77e4f66c03ec2a87a821816c",
+            "owner_binding": "owner-A",
+            "session_id": "s-17",
+            "generation": 41,
+            "status": "active",
+            "status_since": "2026-12-01T00:00:00.020Z"
+          },
+          "signature": "LfUAa6NyrNVoux61RP2CQ9qshtWnNc8AymWYLaVoAabK3PBqOefIVjOu4aqkPKHylujFyU5fX9H5qQ0_J615Aw"
+        }
+      },
+      "entry_hash": "sha256:c4f73efeefd052d35317bff18ab32d11155221ca18e380180c08f22c9429effd"
+    },
+    {
+      "seq": 2,
+      "type": "EVIDENCE",
+      "ts": "2026-12-01T07:59:59.917Z",
+      "author": "client-B",
+      "prev_hash": "sha256:c4f73efeefd052d35317bff18ab32d11155221ca18e380180c08f22c9429effd",
+      "body": {
+        "source": "registrar-01",
+        "collector": "client-B",
+        "sent_at": "2026-12-01T07:59:59.913Z",
+        "received_at": "2026-12-01T07:59:59.917Z",
+        "request": {
+          "request_id": "history-before",
+          "method": "read_operation",
+          "target_id": "registrar-01",
+          "channel_id": "ch-2",
+          "challenge": "7yDLOPHmzUn1zMCJf3vIcvsz",
+          "operation_id": "f02144b9d8d82c38703fe836f453bf81"
+        },
+        "response": {
+          "alg": "Ed25519",
+          "key_id": "registrar-fixture-key",
+          "payload": {
+            "kind": "operation_history",
+            "target_id": "registrar-01",
+            "channel_id": "ch-2",
+            "request_digest": "sha256:0249dc94d1cda2bbb46c4a9784bb08f34d6f5250c8bfc478f25142b78c0f1867",
+            "challenge": "7yDLOPHmzUn1zMCJf3vIcvsz",
+            "observed_at": "2026-12-01T07:59:59.915Z",
+            "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+            "intent_hash": "sha256:965299465a4b3b5e3e3041b4bb4cab317921815e77e4f66c03ec2a87a821816c",
+            "owner_binding": "owner-A",
+            "session_id": "s-17",
+            "generation": 41,
+            "status": "active",
+            "status_since": "2026-12-01T00:00:00.020Z"
+          },
+          "signature": "YFzX1uvUK5KTytHx0zyzU-WYmbRQGpFTSGAA8D4Gp8ccd0RIzUp2365KM7_57nlxhBacvQy-tIi_e3ElpbEqBA"
+        }
+      },
+      "entry_hash": "sha256:9638800b08b6e7c4ff7b8b73c1cc7e431fad5914462050040ad78cc360b87f9f"
+    },
+    {
+      "seq": 3,
+      "type": "HANDOFF_VERDICT",
+      "ts": "2026-12-01T07:59:59.925Z",
+      "author": "client-B",
+      "prev_hash": "sha256:9638800b08b6e7c4ff7b8b73c1cc7e431fad5914462050040ad78cc360b87f9f",
+      "body": {
+        "rules_version": "FlightRecord-v0.1/examples-1",
+        "trust_profile": "local-recorder-L2/v1",
+        "profile_digest": "sha256:72475bfd85100521781d04040a458e75fdf9718768dbd1295e89136cfa80337e",
+        "evidence_refs": [
+          "sha256:9638800b08b6e7c4ff7b8b73c1cc7e431fad5914462050040ad78cc360b87f9f",
+          "sha256:c4f73efeefd052d35317bff18ab32d11155221ca18e380180c08f22c9429effd"
+        ],
+        "original_operation": {
+          "status": "active",
+          "as_of": "2026-12-01T07:59:59.915Z",
+          "time_basis": "executor_observation",
+          "evidence_ref": "sha256:9638800b08b6e7c4ff7b8b73c1cc7e431fad5914462050040ad78cc360b87f9f"
+        },
+        "current_resource": {
+          "verdict": "CONFIRMED_OWN",
+          "level": "L2",
+          "as_of": "2026-12-01T07:59:59.910Z",
+          "time_basis": "executor_observation",
+          "evidence_ref": "sha256:c4f73efeefd052d35317bff18ab32d11155221ca18e380180c08f22c9429effd"
+        },
+        "reason": "active_binding_matches_intent",
+        "missing_evidence": [],
+        "next_action": {
+          "kind": "send_conditional_cancel",
+          "request": {
+            "request_id": "cancel-17",
+            "method": "cancel_if_current",
+            "target_id": "registrar-01",
+            "channel_id": "ch-2",
+            "challenge": "_PNnJJJzUNJIOBlarhpqOIJy",
+            "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+            "owner_binding": "owner-A",
+            "intent_hash": "sha256:965299465a4b3b5e3e3041b4bb4cab317921815e77e4f66c03ec2a87a821816c",
+            "if_current": {
+              "session_id": "s-17",
+              "generation": 41
+            }
+          }
+        }
+      },
+      "entry_hash": "sha256:4c90a498c93c137d7563acfed33905e4b39311d2c36f5f29ba38aca1a6d1c9c4"
+    },
+    {
+      "seq": 4,
+      "type": "EVIDENCE",
+      "ts": "2026-12-01T08:00:00.114Z",
+      "author": "client-B",
+      "prev_hash": "sha256:4c90a498c93c137d7563acfed33905e4b39311d2c36f5f29ba38aca1a6d1c9c4",
+      "body": {
+        "source": "registrar-01",
+        "collector": "client-B",
+        "sent_at": "2026-12-01T08:00:00.108Z",
+        "received_at": "2026-12-01T08:00:00.114Z",
+        "request": {
+          "request_id": "cancel-17",
+          "method": "cancel_if_current",
+          "target_id": "registrar-01",
+          "channel_id": "ch-2",
+          "challenge": "_PNnJJJzUNJIOBlarhpqOIJy",
+          "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+          "owner_binding": "owner-A",
+          "intent_hash": "sha256:965299465a4b3b5e3e3041b4bb4cab317921815e77e4f66c03ec2a87a821816c",
+          "if_current": {
+            "session_id": "s-17",
+            "generation": 41
+          }
+        },
+        "response": {
+          "alg": "Ed25519",
+          "key_id": "registrar-fixture-key",
+          "payload": {
+            "kind": "conditional_cancel_result",
+            "target_id": "registrar-01",
+            "channel_id": "ch-2",
+            "request_digest": "sha256:6ea78fb542cf0a26df553f867255693819d09d6714a696412c8e6d3028b787f0",
+            "challenge": "_PNnJJJzUNJIOBlarhpqOIJy",
+            "observed_at": "2026-12-01T08:00:00.110Z",
+            "principal": "delegate-B",
+            "authorization": "allowed_for_requested_owner",
+            "result": "rejected",
+            "reason": "SESSION_PRECONDITION_FAILED",
+            "applied": false
+          },
+          "signature": "GL_Zmm8AXI_ufKvO71-VADOAZLba0HlVA5Gz4wlvp3arJiruvHrA3H5iJ0n4fFf3_ffEVw65k2n2qHCHe56rDg"
+        },
+        "verdict_ref": "sha256:4c90a498c93c137d7563acfed33905e4b39311d2c36f5f29ba38aca1a6d1c9c4"
+      },
+      "entry_hash": "sha256:e107409662f71bc658c00da81ef1d0faff746bcb2007763394537ed909c25b9f"
+    },
+    {
+      "seq": 5,
+      "type": "EVIDENCE",
+      "ts": "2026-12-01T08:00:00.157Z",
+      "author": "client-B",
+      "prev_hash": "sha256:e107409662f71bc658c00da81ef1d0faff746bcb2007763394537ed909c25b9f",
+      "body": {
+        "source": "registrar-01",
+        "collector": "client-B",
+        "sent_at": "2026-12-01T08:00:00.151Z",
+        "received_at": "2026-12-01T08:00:00.157Z",
+        "request": {
+          "request_id": "history-after",
+          "method": "read_operation",
+          "target_id": "registrar-01",
+          "channel_id": "ch-2",
+          "challenge": "Y2IzxoAV14AN3jvocJgxAOif",
+          "operation_id": "f02144b9d8d82c38703fe836f453bf81"
+        },
+        "response": {
+          "alg": "Ed25519",
+          "key_id": "registrar-fixture-key",
+          "payload": {
+            "kind": "operation_history",
+            "target_id": "registrar-01",
+            "channel_id": "ch-2",
+            "request_digest": "sha256:d5c33eec68fe0a92a6d9018fafbcce590c466f8eab90343f9b421f4220e54f7f",
+            "challenge": "Y2IzxoAV14AN3jvocJgxAOif",
+            "observed_at": "2026-12-01T08:00:00.155Z",
+            "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+            "intent_hash": "sha256:965299465a4b3b5e3e3041b4bb4cab317921815e77e4f66c03ec2a87a821816c",
+            "owner_binding": "owner-A",
+            "session_id": "s-17",
+            "generation": 41,
+            "status": "completed",
+            "status_since": "2026-12-01T08:00:00.020Z"
+          },
+          "signature": "Ol3GFaQyioGy54ahR2vaNn9YPLOCdCa4oKmZFay2UIZCwH54uAvpxeTSRfkOqX82pB_Ck5tXcC_jPZ0jxAHSCg"
+        }
+      },
+      "entry_hash": "sha256:9084ece531d2733e09bdf424a3d45e96a01cb5ac99488c37d95b201b85723c34"
+    },
+    {
+      "seq": 6,
+      "type": "EVIDENCE",
+      "ts": "2026-12-01T08:00:00.167Z",
+      "author": "client-B",
+      "prev_hash": "sha256:9084ece531d2733e09bdf424a3d45e96a01cb5ac99488c37d95b201b85723c34",
+      "body": {
+        "source": "registrar-01",
+        "collector": "client-B",
+        "sent_at": "2026-12-01T08:00:00.161Z",
+        "received_at": "2026-12-01T08:00:00.167Z",
+        "request": {
+          "request_id": "channel-after",
+          "method": "read_channel",
+          "target_id": "registrar-01",
+          "channel_id": "ch-2",
+          "challenge": "TtOmu45WXeH9EKHqn_LGoVhG"
+        },
+        "response": {
+          "alg": "Ed25519",
+          "key_id": "registrar-fixture-key",
+          "payload": {
+            "kind": "channel_snapshot",
+            "target_id": "registrar-01",
+            "channel_id": "ch-2",
+            "request_digest": "sha256:7ac5808efa38cca3cde8286705f3b5e7618ab4807df6db601f3d9897eb21e551",
+            "challenge": "TtOmu45WXeH9EKHqn_LGoVhG",
+            "observed_at": "2026-12-01T08:00:00.165Z",
+            "operation_id": "48660548d33308d91d5c5d48aef4f573",
+            "intent_hash": "sha256:2312526ac9a76d7f37ada01236f0707d537bcd0172dd369ca84ebd541272a405",
+            "owner_binding": "owner-T",
+            "session_id": "s-18",
+            "generation": 42,
+            "status": "active",
+            "status_since": "2026-12-01T08:00:00.035Z"
+          },
+          "signature": "dD0DLRk9gD0HRkH0LkFAlYBIDXpt7ADM1e69uNObLJLaF9wBMqUw8IVc5SA1gF3ylf1nEPELmdVnNj238hDgBg"
+        }
+      },
+      "entry_hash": "sha256:b2f88576032086dbfeee420393a37abda96405e9b6ca0251220c1357424edd75"
+    },
+    {
+      "seq": 7,
+      "type": "HANDOFF_VERDICT",
+      "ts": "2026-12-01T08:00:00.173Z",
+      "author": "client-B",
+      "prev_hash": "sha256:b2f88576032086dbfeee420393a37abda96405e9b6ca0251220c1357424edd75",
+      "body": {
+        "rules_version": "FlightRecord-v0.1/examples-1",
+        "trust_profile": "local-recorder-L2/v1",
+        "profile_digest": "sha256:72475bfd85100521781d04040a458e75fdf9718768dbd1295e89136cfa80337e",
+        "evidence_refs": [
+          "sha256:e107409662f71bc658c00da81ef1d0faff746bcb2007763394537ed909c25b9f",
+          "sha256:9084ece531d2733e09bdf424a3d45e96a01cb5ac99488c37d95b201b85723c34",
+          "sha256:b2f88576032086dbfeee420393a37abda96405e9b6ca0251220c1357424edd75"
+        ],
+        "original_operation": {
+          "status": "completed",
+          "as_of": "2026-12-01T08:00:00.155Z",
+          "time_basis": "executor_observation",
+          "evidence_ref": "sha256:9084ece531d2733e09bdf424a3d45e96a01cb5ac99488c37d95b201b85723c34"
+        },
+        "current_resource": {
+          "verdict": "FOREIGN",
+          "level": "L2",
+          "as_of": "2026-12-01T08:00:00.165Z",
+          "time_basis": "executor_observation",
+          "evidence_ref": "sha256:b2f88576032086dbfeee420393a37abda96405e9b6ca0251220c1357424edd75"
+        },
+        "reason": "original_completed_and_other_binding_now_active",
+        "missing_evidence": [],
+        "next_action": {
+          "kind": "close_completed_operation"
+        }
+      },
+      "entry_hash": "sha256:678a432eab9662706a733509398def89861427bbafec7532590f08a78536452b"
+    },
+    {
+      "seq": 8,
+      "type": "RESOLUTION",
+      "ts": "2026-12-01T08:00:00.177Z",
+      "author": "client-B",
+      "prev_hash": "sha256:678a432eab9662706a733509398def89861427bbafec7532590f08a78536452b",
+      "body": {
+        "outcome": "confirmed_completed",
+        "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+        "verdict_ref": "sha256:678a432eab9662706a733509398def89861427bbafec7532590f08a78536452b",
+        "evidence_refs": [
+          "sha256:e107409662f71bc658c00da81ef1d0faff746bcb2007763394537ed909c25b9f",
+          "sha256:9084ece531d2733e09bdf424a3d45e96a01cb5ac99488c37d95b201b85723c34",
+          "sha256:b2f88576032086dbfeee420393a37abda96405e9b6ca0251220c1357424edd75"
+        ],
+        "completion_observed_at": "2026-12-01T08:00:00.155Z"
+      },
+      "entry_hash": "sha256:3d3a2ae1857d03437a62c0746dabbdc926cb5e0b41afa2216feecba350ff7693"
+    }
+  ]
+}

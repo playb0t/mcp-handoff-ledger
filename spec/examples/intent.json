@@ -1,0 +1,28 @@
+{
+  "spec_version": "0.1",
+  "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+  "chain": [
+    {
+      "seq": 0,
+      "type": "INTENT",
+      "ts": "2026-12-01T00:00:00.000Z",
+      "author": "client-A",
+      "prev_hash": null,
+      "body": {
+        "spec_version": "0.1",
+        "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+        "target_id": "registrar-01",
+        "action": "start_recording",
+        "owner_binding": "owner-A",
+        "canonical_params": {
+          "channel_id": "ch-2",
+          "duration_s": 28800,
+          "sample_rate_hz": 100
+        },
+        "expires_at": "2026-12-01T12:00:00.000Z",
+        "intent_hash": "sha256:965299465a4b3b5e3e3041b4bb4cab317921815e77e4f66c03ec2a87a821816c"
+      },
+      "entry_hash": "sha256:4b6e879d8ea5b73dfbdb6e3f71ed53400ba5839187a5d6d90a094b43dcbe308d"
+    }
+  ]
+}

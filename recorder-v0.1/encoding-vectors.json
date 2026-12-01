@@ -1,0 +1,14 @@
+[
+  {
+    "json": "{\"action\":\"измерение\",\"owner\":\"工程師\",\"params\":{\"channel_id\":\"канал-é\",\"freq\":100}}",
+    "hash": "sha256:ba39d03f9314f7c97bfda90eb5e27e1836bba6661166d1003ed2974163f29c9c"
+  },
+  {
+    "json": "{\"params\":{\"freq\":100,\"channel_id\":\"канал-é\"},\"owner\":\"工程師\",\"action\":\"измерение\"}",
+    "hash": "sha256:ba39d03f9314f7c97bfda90eb5e27e1836bba6661166d1003ed2974163f29c9c"
+  },
+  {
+    "json": "{\"action\":\"измерение\",\"owner\":\"工程師\",\"params\":{\"channel_id\":\"канал-é\",\"freq\":101}}",
+    "hash": "sha256:915bf66551d44d86c3186f1bb5103d33760c41badc05ea829e224b5c8d4b11df"
+  }
+]

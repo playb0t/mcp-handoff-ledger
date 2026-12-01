@@ -1,0 +1,94 @@
+{
+  "spec_version": "0.1",
+  "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+  "chain": [
+    {
+      "seq": 0,
+      "type": "INTENT",
+      "ts": "2026-12-01T00:00:00.000Z",
+      "author": "client-A",
+      "prev_hash": null,
+      "body": {
+        "spec_version": "0.1",
+        "operation_id": "f02144b9d8d82c38703fe836f453bf81",
+        "target_id": "registrar-01",
+        "action": "start_recording",
+        "owner_binding": "owner-A",
+        "canonical_params": {
+          "channel_id": "ch-2",
+          "duration_s": 28800,
+          "sample_rate_hz": 100
+        },
+        "expires_at": "2026-12-01T12:00:00.000Z",
+        "intent_hash": "sha256:965299465a4b3b5e3e3041b4bb4cab317921815e77e4f66c03ec2a87a821816c"
+      },
+      "entry_hash": "sha256:4b6e879d8ea5b73dfbdb6e3f71ed53400ba5839187a5d6d90a094b43dcbe308d"
+    },
+    {
+      "seq": 1,
+      "type": "EVIDENCE",
+      "ts": "2026-12-01T07:59:59.912Z",
+      "author": "client-B",
+      "prev_hash": "sha256:4b6e879d8ea5b73dfbdb6e3f71ed53400ba5839187a5d6d90a094b43dcbe308d",
+      "body": {
+        "source": "registrar-01",
+        "collector": "client-B",
+        "sent_at": "2026-12-01T07:59:59.907Z",
+        "received_at": "2026-12-01T07:59:59.912Z",
+        "request": {
+          "request_id": "channel-only",
+          "method": "read_channel",
+          "target_id": "registrar-01",
+          "channel_id": "ch-2",
+          "challenge": "aXshlgu4670-r81Qb4jkuF33"
+        },
+        "response": {
+          "status": "busy"
+        }
+      },
+      "entry_hash": "sha256:792ca23e06594d6cfead3599be9e38e567aed9c78d68f00bccedf6bd54f51573"
+    },
+    {
+      "seq": 2,
+      "type": "HANDOFF_VERDICT",
+      "ts": "2026-12-01T07:59:59.925Z",
+      "author": "client-B",
+      "prev_hash": "sha256:792ca23e06594d6cfead3599be9e38e567aed9c78d68f00bccedf6bd54f51573",
+      "body": {
+        "rules_version": "FlightRecord-v0.1/examples-1",
+        "trust_profile": "local-recorder-L2/v1",
+        "profile_digest": "sha256:72475bfd85100521781d04040a458e75fdf9718768dbd1295e89136cfa80337e",
+        "evidence_refs": [
+          "sha256:792ca23e06594d6cfead3599be9e38e567aed9c78d68f00bccedf6bd54f51573"
+        ],
+        "original_operation": {
+          "status": "unknown",
+          "as_of": "2026-12-01T07:59:59.912Z",
+          "time_basis": "collector_receive",
+          "evidence_ref": "sha256:792ca23e06594d6cfead3599be9e38e567aed9c78d68f00bccedf6bd54f51573"
+        },
+        "current_resource": {
+          "verdict": "UNKNOWN",
+          "level": "L0",
+          "as_of": "2026-12-01T07:59:59.912Z",
+          "time_basis": "collector_receive",
+          "evidence_ref": "sha256:792ca23e06594d6cfead3599be9e38e567aed9c78d68f00bccedf6bd54f51573"
+        },
+        "reason": "busy_without_attribution",
+        "missing_evidence": [
+          "original_operation.status",
+          "current.operation_id",
+          "current.intent_hash",
+          "current.owner_binding",
+          "current.session_id",
+          "current.generation",
+          "fresh_executor_receipt"
+        ],
+        "next_action": {
+          "kind": "await_human_review"
+        }
+      },
+      "entry_hash": "sha256:b602f6180900a8fd3e4da078886835974979a0e1cea98210571d28f4248e2747"
+    }
+  ]
+}

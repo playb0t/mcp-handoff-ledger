@@ -1,0 +1,2161 @@
+{
+  "counts": {
+    "included": 300,
+    "stratum_quota": 20,
+    "canonical_alias": 3,
+    "github_archived_or_fork": 10,
+    "no_root_readme_snapshot": 3,
+    "unavailable_public_source": 17,
+    "adjacent_scope": 5
+  },
+  "candidates": [
+    {
+      "seed": "temporalio/temporal",
+      "canonical": "temporalio/temporal",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "uber/cadence",
+      "canonical": "cadence-workflow/cadence",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "RestateDev/restate",
+      "canonical": "restatedev/restate",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "dbos-inc/dbos-transact-py",
+      "canonical": "dbos-inc/dbos-transact-py",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "inngest/inngest",
+      "canonical": "inngest/inngest",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "triggerdotdev/trigger.dev",
+      "canonical": "triggerdotdev/trigger.dev",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "hatchet-dev/hatchet",
+      "canonical": "hatchet-dev/hatchet",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "conductor-oss/conductor",
+      "canonical": "conductor-oss/conductor",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/airflow",
+      "canonical": "apache/airflow",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "PrefectHQ/prefect",
+      "canonical": "PrefectHQ/prefect",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "dagster-io/dagster",
+      "canonical": "dagster-io/dagster",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "kestra-io/kestra",
+      "canonical": "kestra-io/kestra",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "argoproj/argo-workflows",
+      "canonical": "argoproj/argo-workflows",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "flyteorg/flyte",
+      "canonical": "flyteorg/flyte",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "Netflix/maestro",
+      "canonical": "Netflix/maestro",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "spotify/luigi",
+      "canonical": "spotify/luigi",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "snakemake/snakemake",
+      "canonical": "snakemake/snakemake",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "nextflow-io/nextflow",
+      "canonical": "nextflow-io/nextflow",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/dolphinscheduler",
+      "canonical": "apache/dolphinscheduler",
+      "family": "Durable execution and orchestration",
+      "disposition": "included"
+    },
+    {
+      "seed": "flowable/flowable-engine",
+      "canonical": "flowable/flowable-engine",
+      "family": "Durable execution and orchestration",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "camunda/camunda",
+      "canonical": "camunda/camunda",
+      "family": "Durable execution and orchestration",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "zeebe-io/zeebe",
+      "canonical": "camunda/camunda",
+      "family": "Durable execution and orchestration",
+      "disposition": "canonical_alias"
+    },
+    {
+      "seed": "apache/kafka",
+      "canonical": "apache/kafka",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/pulsar",
+      "canonical": "apache/pulsar",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "nats-io/nats-server",
+      "canonical": "nats-io/nats-server",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "rabbitmq/rabbitmq-server",
+      "canonical": "rabbitmq/rabbitmq-server",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "redpanda-data/redpanda",
+      "canonical": "redpanda-data/redpanda",
+      "family": "Queues and event delivery",
+      "disposition": "github_archived_or_fork"
+    },
+    {
+      "seed": "apache/rocketmq",
+      "canonical": "apache/rocketmq",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/activemq-artemis",
+      "canonical": "apache/artemis",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/qpid-proton",
+      "canonical": "apache/qpid-proton",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "nsqio/nsq",
+      "canonical": "nsqio/nsq",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "softwaremill/elasticmq",
+      "canonical": "softwaremill/elasticmq",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "celery/celery",
+      "canonical": "celery/celery",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "taskforcesh/bullmq",
+      "canonical": "taskforcesh/bullmq",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "hibiken/asynq",
+      "canonical": "hibiken/asynq",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "riverqueue/river",
+      "canonical": "riverqueue/river",
+      "family": "Queues and event delivery",
+      "disposition": "no_root_readme_snapshot"
+    },
+    {
+      "seed": "collectiveidea/delayed_job",
+      "canonical": "collectiveidea/delayed_job",
+      "family": "Queues and event delivery",
+      "disposition": "github_archived_or_fork"
+    },
+    {
+      "seed": "resque/resque",
+      "canonical": "resque/resque",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "mperham/sidekiq",
+      "canonical": "sidekiq/sidekiq",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "rq/rq",
+      "canonical": "rq/rq",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "dramatiq/dramatiq",
+      "canonical": null,
+      "family": "Queues and event delivery",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "graphile/worker",
+      "canonical": "graphile/worker",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "temporalio/sdk-go",
+      "canonical": "temporalio/sdk-go",
+      "family": "Queues and event delivery",
+      "disposition": "adjacent_scope"
+    },
+    {
+      "seed": "apache/bookkeeper",
+      "canonical": "apache/bookkeeper",
+      "family": "Queues and event delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "kubernetes/kubernetes",
+      "canonical": "kubernetes/kubernetes",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "crossplane/crossplane",
+      "canonical": "crossplane/crossplane",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "fluxcd/flux2",
+      "canonical": "fluxcd/flux2",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "argoproj/argo-cd",
+      "canonical": "argoproj/argo-cd",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "open-policy-agent/gatekeeper",
+      "canonical": "open-policy-agent/gatekeeper",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "kyverno/kyverno",
+      "canonical": "kyverno/kyverno",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "kubernetes-sigs/cluster-api",
+      "canonical": "kubernetes-sigs/cluster-api",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "kubernetes-sigs/kubebuilder",
+      "canonical": "kubernetes-sigs/kubebuilder",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "operator-framework/operator-sdk",
+      "canonical": "operator-framework/operator-sdk",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "helm/helm",
+      "canonical": "helm/helm",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "helmfile/helmfile",
+      "canonical": "helmfile/helmfile",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "pulumi/pulumi",
+      "canonical": "pulumi/pulumi",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "opentofu/opentofu",
+      "canonical": "opentofu/opentofu",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "hashicorp/terraform",
+      "canonical": "hashicorp/terraform",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "ansible/ansible",
+      "canonical": "ansible/ansible",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "saltstack/salt",
+      "canonical": "saltstack/salt",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "chef/chef",
+      "canonical": "chef/chef",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "puppetlabs/puppet",
+      "canonical": "puppetlabs/puppet",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "juju/juju",
+      "canonical": "juju/juju",
+      "family": "Reconciliation and deployment",
+      "disposition": "included"
+    },
+    {
+      "seed": "rancher/fleet",
+      "canonical": "rancher/fleet",
+      "family": "Reconciliation and deployment",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "carvel-dev/kapp",
+      "canonical": "carvel-dev/kapp",
+      "family": "Reconciliation and deployment",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "kp-ha/kpack",
+      "canonical": null,
+      "family": "Reconciliation and deployment",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "etcd-io/etcd",
+      "canonical": "etcd-io/etcd",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/zookeeper",
+      "canonical": "apache/zookeeper",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "hashicorp/consul",
+      "canonical": "hashicorp/consul",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "tikv/tikv",
+      "canonical": "tikv/tikv",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "apple/foundationdb",
+      "canonical": "apple/foundationdb",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "cockroachdb/cockroach",
+      "canonical": "cockroachdb/cockroach",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "yugabyte/yugabyte-db",
+      "canonical": "yugabyte/yugabyte-db",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "pingcap/tidb",
+      "canonical": "pingcap/tidb",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "rqlite/rqlite",
+      "canonical": "rqlite/rqlite",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "canonical/dqlite",
+      "canonical": "canonical/dqlite",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "redis/redis",
+      "canonical": "redis/redis",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "valkey-io/valkey",
+      "canonical": "valkey-io/valkey",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "dragonflydb/dragonfly",
+      "canonical": "dragonflydb/dragonfly",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "scylladb/scylladb",
+      "canonical": "scylladb/scylladb",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/cassandra",
+      "canonical": "apache/cassandra",
+      "family": "Storage and coordination",
+      "disposition": "no_root_readme_snapshot"
+    },
+    {
+      "seed": "postgres/postgres",
+      "canonical": "postgres/postgres",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "mongodb/mongo",
+      "canonical": "mongodb/mongo",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "surrealdb/surrealdb",
+      "canonical": "surrealdb/surrealdb",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/ozone",
+      "canonical": "apache/ozone",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "minio/minio",
+      "canonical": "minio/minio",
+      "family": "Storage and coordination",
+      "disposition": "github_archived_or_fork"
+    },
+    {
+      "seed": "vitessio/vitess",
+      "canonical": "vitessio/vitess",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "seaweedfs/seaweedfs",
+      "canonical": "seaweedfs/seaweedfs",
+      "family": "Storage and coordination",
+      "disposition": "included"
+    },
+    {
+      "seed": "langchain-ai/langgraph",
+      "canonical": "langchain-ai/langgraph",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "microsoft/autogen",
+      "canonical": "microsoft/autogen",
+      "family": "Agent runtimes and tools",
+      "disposition": "github_archived_or_fork"
+    },
+    {
+      "seed": "crewAIInc/crewAI",
+      "canonical": "crewAIInc/crewAI",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "huggingface/smolagents",
+      "canonical": "huggingface/smolagents",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "openai/openai-agents-python",
+      "canonical": "openai/openai-agents-python",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "google/adk-python",
+      "canonical": "google/adk-python",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "microsoft/semantic-kernel",
+      "canonical": "microsoft/semantic-kernel",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "pydantic/pydantic-ai",
+      "canonical": "pydantic/pydantic-ai",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "mastra-ai/mastra",
+      "canonical": "mastra-ai/mastra",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "langgenius/dify",
+      "canonical": "langgenius/dify",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "langflow-ai/langflow",
+      "canonical": "langflow-ai/langflow",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "n8n-io/n8n",
+      "canonical": "n8n-io/n8n",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "continuity-bridge/opencheckpoint",
+      "canonical": null,
+      "family": "Agent runtimes and tools",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "modelcontextprotocol/inspector",
+      "canonical": "modelcontextprotocol/inspector",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "modelcontextprotocol/python-sdk",
+      "canonical": "modelcontextprotocol/python-sdk",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "a2aproject/A2A",
+      "canonical": "a2aproject/A2A",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "i-am-bee/beeai-framework",
+      "canonical": "i-am-bee/beeai-framework",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "deepset-ai/haystack",
+      "canonical": "deepset-ai/haystack",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "run-llama/llama_index",
+      "canonical": "run-llama/llama_index",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "agno-agi/agno",
+      "canonical": "agno-agi/agno",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "Letta-AI/letta",
+      "canonical": "letta-ai/letta",
+      "family": "Agent runtimes and tools",
+      "disposition": "included"
+    },
+    {
+      "seed": "langchain-ai/langchain",
+      "canonical": "langchain-ai/langchain",
+      "family": "Agent runtimes and tools",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "microsoft/agent-framework",
+      "canonical": "microsoft/agent-framework",
+      "family": "Agent runtimes and tools",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "open-telemetry/opentelemetry-collector",
+      "canonical": "open-telemetry/opentelemetry-collector",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "prometheus/prometheus",
+      "canonical": "prometheus/prometheus",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "grafana/grafana",
+      "canonical": "grafana/grafana",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "jaegertracing/jaeger",
+      "canonical": "jaegertracing/jaeger",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "openzipkin/zipkin",
+      "canonical": "openzipkin/zipkin",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "grafana/tempo",
+      "canonical": "grafana/tempo",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "grafana/loki",
+      "canonical": "grafana/loki",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "VictoriaMetrics/VictoriaMetrics",
+      "canonical": "VictoriaMetrics/VictoriaMetrics",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "SigNoz/signoz",
+      "canonical": "SigNoz/signoz",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "uptrace/uptrace",
+      "canonical": "uptrace/uptrace",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "openobserve/openobserve",
+      "canonical": "openobserve/openobserve",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "getsentry/sentry",
+      "canonical": "getsentry/sentry",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "elastic/kibana",
+      "canonical": "elastic/kibana",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "fluent/fluent-bit",
+      "canonical": "fluent/fluent-bit",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "vectordotdev/vector",
+      "canonical": "vectordotdev/vector",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "timberio/vector",
+      "canonical": "vectordotdev/vector",
+      "family": "Observability and incident review",
+      "disposition": "canonical_alias"
+    },
+    {
+      "seed": "OpenLineage/OpenLineage",
+      "canonical": "OpenLineage/OpenLineage",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "marquezproject/marquez",
+      "canonical": "MarquezProject/marquez",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "prometheus/alertmanager",
+      "canonical": "prometheus/alertmanager",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "healthchecks/healthchecks",
+      "canonical": "healthchecks/healthchecks",
+      "family": "Observability and incident review",
+      "disposition": "included"
+    },
+    {
+      "seed": "opensearch-project/OpenSearch",
+      "canonical": "opensearch-project/OpenSearch",
+      "family": "Observability and incident review",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "goharbor/harbor",
+      "canonical": "goharbor/harbor",
+      "family": "Observability and incident review",
+      "disposition": "adjacent_scope"
+    },
+    {
+      "seed": "in-toto/in-toto",
+      "canonical": "in-toto/in-toto",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "in-toto/attestation",
+      "canonical": "in-toto/attestation",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "sigstore/cosign",
+      "canonical": "sigstore/cosign",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "sigstore/rekor",
+      "canonical": "sigstore/rekor",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "sigstore/fulcio",
+      "canonical": "sigstore/fulcio",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "slsa-framework/slsa-verifier",
+      "canonical": "slsa-framework/slsa-verifier",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "slsa-framework/slsa-github-generator",
+      "canonical": "slsa-framework/slsa-github-generator",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "chainguard-dev/apko",
+      "canonical": "chainguard-dev/apko",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "anchore/syft",
+      "canonical": "anchore/syft",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "anchore/grype",
+      "canonical": "anchore/grype",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "aquasecurity/trivy",
+      "canonical": "aquasecurity/trivy",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "dependencytrack/dependency-track",
+      "canonical": "DependencyTrack/dependency-track",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "CycloneDX/cyclonedx-cli",
+      "canonical": "CycloneDX/cyclonedx-cli",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "spdx/tools-python",
+      "canonical": "spdx/tools-python",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "guacsec/guac",
+      "canonical": "guacsec/guac",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "ossf/scorecard",
+      "canonical": "ossf/scorecard",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "tektoncd/chains",
+      "canonical": "tektoncd/chains",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "gittuf/gittuf",
+      "canonical": "gittuf/gittuf",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "theupdateframework/python-tuf",
+      "canonical": "theupdateframework/python-tuf",
+      "family": "Supply chain and attestations",
+      "disposition": "included"
+    },
+    {
+      "seed": "oras-project/oras",
+      "canonical": "oras-project/oras",
+      "family": "Supply chain and attestations",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "notaryproject/notation",
+      "canonical": "notaryproject/notation",
+      "family": "Supply chain and attestations",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "kubernetes-sigs/bom",
+      "canonical": "kubernetes-sigs/bom",
+      "family": "Supply chain and attestations",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "OpenAPITools/openapi-generator",
+      "canonical": "OpenAPITools/openapi-generator",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "swagger-api/swagger-ui",
+      "canonical": "swagger-api/swagger-ui",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "redocly/redoc",
+      "canonical": "Redocly/redoc",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "stoplightio/spectral",
+      "canonical": "stoplightio/spectral",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "asyncapi/generator",
+      "canonical": "asyncapi/generator",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "grpc/grpc",
+      "canonical": "grpc/grpc",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "connectrpc/connect-go",
+      "canonical": "connectrpc/connect-go",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "bufbuild/buf",
+      "canonical": "bufbuild/buf",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "graphql/graphql-js",
+      "canonical": "graphql/graphql-js",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "apollographql/router",
+      "canonical": "apollographql/router",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "Kong/kong",
+      "canonical": "Kong/kong",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "envoyproxy/envoy",
+      "canonical": "envoyproxy/envoy",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "traefik/traefik",
+      "canonical": "traefik/traefik",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/apisix",
+      "canonical": "apache/apisix",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "TykTechnologies/tyk",
+      "canonical": "TykTechnologies/tyk",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "krakend/krakend-ce",
+      "canonical": "krakend/krakend-ce",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "caddyserver/caddy",
+      "canonical": "caddyserver/caddy",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "open-telemetry/semantic-conventions",
+      "canonical": "open-telemetry/semantic-conventions",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "api-platform/core",
+      "canonical": "api-platform/core",
+      "family": "APIs, gateways and contracts",
+      "disposition": "included"
+    },
+    {
+      "seed": "oapi-codegen/oapi-codegen",
+      "canonical": "oapi-codegen/oapi-codegen",
+      "family": "APIs, gateways and contracts",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "go-swagger/go-swagger",
+      "canonical": "go-swagger/go-swagger",
+      "family": "APIs, gateways and contracts",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "asyncapi/spec",
+      "canonical": "asyncapi/spec",
+      "family": "APIs, gateways and contracts",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "open-policy-agent/opa",
+      "canonical": "open-policy-agent/opa",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "cedar-policy/cedar",
+      "canonical": "cedar-policy/cedar",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "openfga/openfga",
+      "canonical": "openfga/openfga",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "authzed/spicedb",
+      "canonical": "authzed/spicedb",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "ory/keto",
+      "canonical": "ory/keto",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "ory/hydra",
+      "canonical": "ory/hydra",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "ory/kratos",
+      "canonical": "ory/kratos",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "keycloak/keycloak",
+      "canonical": "keycloak/keycloak",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "zitadel/zitadel",
+      "canonical": "zitadel/zitadel",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "dexidp/dex",
+      "canonical": "dexidp/dex",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "casbin/casbin",
+      "canonical": "apache/casbin",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "cerbos/cerbos",
+      "canonical": "cerbos/cerbos",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "permitio/opal",
+      "canonical": "permitio/opal",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "osohq/oso",
+      "canonical": "osohq/oso",
+      "family": "Policy, identity and authorization",
+      "disposition": "github_archived_or_fork"
+    },
+    {
+      "seed": "spiffe/spire",
+      "canonical": "spiffe/spire",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "spiffe/spiffe-csi",
+      "canonical": "spiffe/spiffe-csi",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "teleport/teleport",
+      "canonical": null,
+      "family": "Policy, identity and authorization",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "gravitational/teleport",
+      "canonical": "gravitational/teleport",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "authentik-community/authentik",
+      "canonical": null,
+      "family": "Policy, identity and authorization",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "goauthentik/authentik",
+      "canonical": "goauthentik/authentik",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "oauth2-proxy/oauth2-proxy",
+      "canonical": "oauth2-proxy/oauth2-proxy",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "authelia/authelia",
+      "canonical": "authelia/authelia",
+      "family": "Policy, identity and authorization",
+      "disposition": "included"
+    },
+    {
+      "seed": "hashicorp/vault",
+      "canonical": "hashicorp/vault",
+      "family": "Policy, identity and authorization",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "openbao/openbao",
+      "canonical": "openbao/openbao",
+      "family": "Policy, identity and authorization",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "debezium/debezium",
+      "canonical": "debezium/debezium",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "airbytehq/airbyte",
+      "canonical": "airbytehq/airbyte",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/nifi",
+      "canonical": "apache/nifi",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/flink",
+      "canonical": "apache/flink",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/beam",
+      "canonical": "apache/beam",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/spark",
+      "canonical": "apache/spark",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/iceberg",
+      "canonical": "apache/iceberg",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "delta-io/delta",
+      "canonical": "delta-io/delta",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/hudi",
+      "canonical": "apache/hudi",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "treeverse/lakeFS",
+      "canonical": "treeverse/lakeFS",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "iterative/dvc",
+      "canonical": "treeverse/dvc",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "mlflow/mlflow",
+      "canonical": "mlflow/mlflow",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "dbt-labs/dbt-core",
+      "canonical": "dbt-labs/dbt",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "DataHubProject/datahub",
+      "canonical": null,
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "open-metadata/OpenMetadata",
+      "canonical": "open-metadata/OpenMetadata",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "great-expectations/great_expectations",
+      "canonical": "fivetran/great_expectations",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "soda-core/soda-core",
+      "canonical": null,
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "meltano/meltano",
+      "canonical": "meltano/meltano",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "materializeinc/materialize",
+      "canonical": "MaterializeInc/materialize",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "risingwavelabs/risingwave",
+      "canonical": "risingwavelabs/risingwave",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "included"
+    },
+    {
+      "seed": "dagshub/client",
+      "canonical": "DagsHub/client",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "apache/atlas",
+      "canonical": "apache/atlas",
+      "family": "Data pipelines, provenance and change feeds",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "pact-foundation/pact-jvm",
+      "canonical": "pact-foundation/pact-jvm",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "WireMock/wiremock",
+      "canonical": "wiremock/wiremock",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "mock-server/mockserver",
+      "canonical": "mock-server/mockserver-monorepo",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "Hoverfly/hoverfly",
+      "canonical": null,
+      "family": "Test, replay and conformance",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "keploy/keploy",
+      "canonical": "keploy/keploy",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "vcr/vcr",
+      "canonical": "vcr/vcr",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "betamaxteam/betamax",
+      "canonical": "betamaxteam/betamax",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "testcontainers/testcontainers-java",
+      "canonical": "testcontainers/testcontainers-java",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "microsoft/playwright",
+      "canonical": "microsoft/playwright",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "cypress-io/cypress",
+      "canonical": "cypress-io/cypress",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "pytest-dev/pytest",
+      "canonical": "pytest-dev/pytest",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "HypothesisWorks/hypothesis",
+      "canonical": "HypothesisWorks/hypothesis",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "google/googletest",
+      "canonical": "google/googletest",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "grafana/k6",
+      "canonical": "grafana/k6",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "locustio/locust",
+      "canonical": "locustio/locust",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "artilleryio/artillery",
+      "canonical": "artilleryio/artillery",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "Schemathesis/schemathesis",
+      "canonical": "schemathesis/schemathesis",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "graphql/dataloader",
+      "canonical": "graphql/dataloader",
+      "family": "Test, replay and conformance",
+      "disposition": "adjacent_scope"
+    },
+    {
+      "seed": "rest-assured/rest-assured",
+      "canonical": "rest-assured/rest-assured",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "cucumber/cucumber-jvm",
+      "canonical": "cucumber/cucumber-jvm",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "exercism/cli",
+      "canonical": "exercism/cli",
+      "family": "Test, replay and conformance",
+      "disposition": "included"
+    },
+    {
+      "seed": "fuzzitdev/jsfuzz",
+      "canonical": "fuzzitdev/jsfuzz",
+      "family": "Test, replay and conformance",
+      "disposition": "github_archived_or_fork"
+    },
+    {
+      "seed": "ros2/ros2",
+      "canonical": "ros2/ros2",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "ros2/rclcpp",
+      "canonical": "ros2/rclcpp",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "ros-navigation/navigation2",
+      "canonical": "ros-navigation/navigation2",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "moveit/moveit2",
+      "canonical": "moveit/moveit2",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "open-rmf/rmf_demos",
+      "canonical": "open-rmf/rmf_demos",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "eclipse-mosquitto/mosquitto",
+      "canonical": "eclipse-mosquitto/mosquitto",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "emqx/emqx",
+      "canonical": "emqx/emqx",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "thingsboard/thingsboard",
+      "canonical": "thingsboard/thingsboard",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "mainflux/mainflux",
+      "canonical": "mainflux/mainflux",
+      "family": "IoT, industrial and robotics",
+      "disposition": "github_archived_or_fork"
+    },
+    {
+      "seed": "edgexfoundry/edgex-go",
+      "canonical": "edgexfoundry/edgex-go",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "open62541/open62541",
+      "canonical": "open62541/open62541",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "eclipse/milo",
+      "canonical": "eclipse-milo/milo",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "eclipse-ditto/ditto",
+      "canonical": "eclipse-ditto/ditto",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "node-red/node-red",
+      "canonical": "node-red/node-red",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "home-assistant/core",
+      "canonical": "home-assistant/core",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "openhab/openhab-core",
+      "canonical": "openhab/openhab-core",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "espressif/esp-idf",
+      "canonical": "espressif/esp-idf",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "zephyrproject-rtos/zephyr",
+      "canonical": "zephyrproject-rtos/zephyr",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "PX4/PX4-Autopilot",
+      "canonical": "PX4/PX4-Autopilot",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "ArduPilot/ardupilot",
+      "canonical": "ArduPilot/ardupilot",
+      "family": "IoT, industrial and robotics",
+      "disposition": "included"
+    },
+    {
+      "seed": "OpenEMS/openems",
+      "canonical": "OpenEMS/openems",
+      "family": "IoT, industrial and robotics",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "eclipse-kura/kura",
+      "canonical": "eclipse-kura/kura",
+      "family": "IoT, industrial and robotics",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "tigerbeetle/tigerbeetle",
+      "canonical": "tigerbeetle/tigerbeetle",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "formancehq/ledger",
+      "canonical": "formancehq/ledger",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "moov-io/ach",
+      "canonical": "moov-io/ach",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "moov-io/wire",
+      "canonical": "moov-io/wire",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "github_archived_or_fork"
+    },
+    {
+      "seed": "killbill/killbill",
+      "canonical": "killbill/killbill",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "getlago/lago",
+      "canonical": "getlago/lago",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "openmeterio/openmeter",
+      "canonical": "openmeterio/openmeter",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "hyperswitch/hyperswitch",
+      "canonical": null,
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "juspay/hyperswitch",
+      "canonical": "juspay/hyperswitch",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "stripe/stripe-cli",
+      "canonical": "stripe/stripe-cli",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "stripe/stripe-python",
+      "canonical": "stripe/stripe-python",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "adyen/adyen-node-api",
+      "canonical": null,
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "paypal/Checkout-Python-SDK",
+      "canonical": null,
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "square/square-nodejs",
+      "canonical": null,
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "lightningnetwork/lnd",
+      "canonical": "lightningnetwork/lnd",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "ElementsProject/lightning",
+      "canonical": "ElementsProject/lightning",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "bitcoin/bitcoin",
+      "canonical": "bitcoin/bitcoin",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "stellar/stellar-core",
+      "canonical": "stellar/stellar-core",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "xrplf/rippled",
+      "canonical": "XRPLF/rippled",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/fineract",
+      "canonical": "apache/fineract",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "medusajs/medusa",
+      "canonical": "medusajs/medusa",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "vendure-ecommerce/vendure",
+      "canonical": "vendurehq/vendure",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "saleor/saleor",
+      "canonical": "saleor/saleor",
+      "family": "Payments, billing and ledger infrastructure",
+      "disposition": "included"
+    },
+    {
+      "seed": "bazelbuild/bazel",
+      "canonical": "bazelbuild/bazel",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "gradle/gradle",
+      "canonical": "gradle/gradle",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/maven",
+      "canonical": "apache/maven",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "pantsbuild/pants",
+      "canonical": "pantsbuild/pants",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "buck2build/buck2",
+      "canonical": null,
+      "family": "Build, artifacts and delivery",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "facebook/buck2",
+      "canonical": "meta/buck2",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "Earthly/earthly",
+      "canonical": "earthly/earthly",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "moby/buildkit",
+      "canonical": "moby/buildkit",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "dagger/dagger",
+      "canonical": "dagger/dagger",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "tektoncd/pipeline",
+      "canonical": "tektoncd/pipeline",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "concourse/concourse",
+      "canonical": "concourse/concourse",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "jenkinsci/jenkins",
+      "canonical": "jenkinsci/jenkins",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "buildkite/agent",
+      "canonical": "buildkite/agent",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "woodpecker-ci/woodpecker",
+      "canonical": "woodpecker-ci/woodpecker",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "go-task/task",
+      "canonical": "go-task/task",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "casey/just",
+      "canonical": "casey/just",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "goreleaser/goreleaser",
+      "canonical": "goreleaser/goreleaser",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "release-please/release-please",
+      "canonical": null,
+      "family": "Build, artifacts and delivery",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "googleapis/release-please",
+      "canonical": "googleapis/release-please",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "semantic-release/semantic-release",
+      "canonical": "semantic-release/semantic-release",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "actions/runner",
+      "canonical": "actions/runner",
+      "family": "Build, artifacts and delivery",
+      "disposition": "included"
+    },
+    {
+      "seed": "github/gh-ost",
+      "canonical": "github/gh-ost",
+      "family": "Build, artifacts and delivery",
+      "disposition": "adjacent_scope"
+    },
+    {
+      "seed": "argoproj/argo-rollouts",
+      "canonical": "argoproj/argo-rollouts",
+      "family": "Build, artifacts and delivery",
+      "disposition": "stratum_quota"
+    },
+    {
+      "seed": "vmware-tanzu/velero",
+      "canonical": "velero-io/velero",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "restic/restic",
+      "canonical": "restic/restic",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "borgbackup/borg",
+      "canonical": "borgbackup/borg",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "kopia/kopia",
+      "canonical": "kopia/kopia",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "duplicati/duplicati",
+      "canonical": "duplicati/duplicati",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "duplicity/duplicity",
+      "canonical": null,
+      "family": "Backups, replication and recovery",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "pgbackrest/pgbackrest",
+      "canonical": "pgbackrest/pgbackrest",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "EnterpriseDB/barman",
+      "canonical": "EnterpriseDB/barman",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "wal-g/wal-g",
+      "canonical": "wal-g/wal-g",
+      "family": "Backups, replication and recovery",
+      "disposition": "no_root_readme_snapshot"
+    },
+    {
+      "seed": "percona/percona-backup-mongodb",
+      "canonical": "percona/percona-backup-mongodb",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "percona/percona-xtrabackup",
+      "canonical": "percona/percona-xtrabackup",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "mariadb-corporation/MaxScale",
+      "canonical": "mariadb-corporation/MaxScale",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "syncthing/syncthing",
+      "canonical": "syncthing/syncthing",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "rclone/rclone",
+      "canonical": "rclone/rclone",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "litestream/litestream",
+      "canonical": null,
+      "family": "Backups, replication and recovery",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "longhorn/longhorn",
+      "canonical": "longhorn/longhorn",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "rook/rook",
+      "canonical": "rook/rook",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "ceph/ceph",
+      "canonical": "ceph/ceph",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "openebs/openebs",
+      "canonical": "openebs/openebs",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "lindb/lindb",
+      "canonical": "lindb/lindb",
+      "family": "Backups, replication and recovery",
+      "disposition": "adjacent_scope"
+    },
+    {
+      "seed": "drbd/drbd",
+      "canonical": null,
+      "family": "Backups, replication and recovery",
+      "disposition": "unavailable_public_source"
+    },
+    {
+      "seed": "LINBIT/drbd",
+      "canonical": "LINBIT/drbd",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "zrepl/zrepl",
+      "canonical": "zrepl/zrepl",
+      "family": "Backups, replication and recovery",
+      "disposition": "included"
+    },
+    {
+      "seed": "dapr/dapr",
+      "canonical": "dapr/dapr",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "knative/eventing",
+      "canonical": "knative/eventing",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "knative/serving",
+      "canonical": "knative/serving",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "cloudevents/spec",
+      "canonical": "cloudevents/spec",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "kubernetes-sigs/kueue",
+      "canonical": "kubernetes-sigs/kueue",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "volcano-sh/volcano",
+      "canonical": "volcano-sh/volcano",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "hashicorp/nomad",
+      "canonical": "hashicorp/nomad",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "ray-project/ray",
+      "canonical": "ray-project/ray",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "dask/distributed",
+      "canonical": "dask/distributed",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/mesos",
+      "canonical": "apache/mesos",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "celery/kombu",
+      "canonical": "celery/kombu",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "netflix/titus-control-plane",
+      "canonical": "Netflix/titus-control-plane",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "github_archived_or_fork"
+    },
+    {
+      "seed": "openfaas/faas",
+      "canonical": "openfaas/faas",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "fission/fission",
+      "canonical": "fission/fission",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "kubeless/kubeless",
+      "canonical": "vmware-archive/kubeless",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "github_archived_or_fork"
+    },
+    {
+      "seed": "kubeflow/pipelines",
+      "canonical": "kubeflow/pipelines",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "kubeflow/trainer",
+      "canonical": "kubeflow/trainer",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "kserve/kserve",
+      "canonical": "kserve/kserve",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "SeldonIO/seldon-core",
+      "canonical": "SeldonIO/seldon-core",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "bentoml/BentoML",
+      "canonical": "bentoml/BentoML",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "openwhisk/openwhisk",
+      "canonical": "apache/openwhisk",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "included"
+    },
+    {
+      "seed": "apache/openwhisk",
+      "canonical": "apache/openwhisk",
+      "family": "Deployment control and coordination patterns",
+      "disposition": "canonical_alias"
+    }
+  ]
+}
