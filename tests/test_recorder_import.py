@@ -26,7 +26,7 @@ class RecorderCompatibilityTests(unittest.TestCase):
             bundle = read(ROOT / "flightrecord/samples" / (window + ".json"))
             validator.validate(bundle)
             result = case.assess(bundle, pin["anchor"], pin["at"], pin["snapshot"])
-            self.assertEqual(result["status"], "effects_confirmed" if window == "after" else "open")
+            self.assertEqual(result["status"], "effects_confirmed" if window.startswith("after") else "open")
 
     def test_legacy_replay_is_pinned_before_projection(self) -> None:
         key = Ed25519PrivateKey.generate()

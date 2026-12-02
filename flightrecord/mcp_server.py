@@ -20,9 +20,12 @@ def serve(path: Path, anchor: str, snapshot: str | None) -> None:
 
     @api.tool(annotations=hints)
     def case_manifest() -> Doc:
-        """Return the public plan and ordered observation IDs needed to reconstruct the pinned file."""
-        return {"format": bundle["format"], "plan": bundle["plan"], "receipt_order": list(receipts),
-                "snapshot": digest(bundle)}
+        """Return the public plan, the ordered observation IDs and any request notes: all that rebuilds the pinned file."""
+        manifest = {"format": bundle["format"], "plan": bundle["plan"], "receipt_order": list(receipts),
+                    "snapshot": digest(bundle)}
+        if "requests" in bundle:
+            manifest["requests"] = bundle["requests"]
+        return manifest
 
     @api.tool(annotations=hints)
     def review_case(as_of: str | None = None) -> Doc:

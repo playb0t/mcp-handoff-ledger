@@ -15,9 +15,15 @@ from .codec import MAX_BYTES, canonical, digest
 Doc = dict[str, Any]
 FORMAT = "flight-record/case-1"
 SIGNED = "flight-record/observation-1"
+CHAINED = "flight-record/observation-2"
+REQUEST = "flight-record/request-1"
 OPS = {"confirmed", "pending", "repeated", "ruled_out", "unknown"}
 WITNESS = {"actor", "caller", "independent"}
 RESOURCES = {"matches", "different", "unknown"}
+REQUIRES = {"occurrence", "state"}
+RULES = "flight-record/rules-2"  # a plan that carries this is read with witness sight and the numbered tape
+SKEW = timedelta(seconds=5)  # allowance for two clocks on two machines
+SIGHT = ("confirmed", "repeated", "ruled_out")
 
 
 def require(ok: bool, message: str) -> None:
@@ -69,8 +75,22 @@ def decode(value: Any, length: int) -> bytes:
     return raw
 
 
+def is_digest(value: Any) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", value) is not None
+
+
 def check_plan(plan: Doc) -> dict[str, Doc]:
-    fields(plan, "id title steward effects profiles")
+    require(isinstance(plan, dict), "plan must be an object")
+    fields(plan, " ".join(["id title steward effects profiles", *(k for k in ("collectors", "rules") if k in plan)]))
+    ruled = "rules" in plan
+    require(not ruled or plan["rules"] == RULES, "unknown rules edition")
+    if "collectors" in plan:
+        require(ruled, "collectors need a plan that carries the current rules")
+        collectors = plan["collectors"]
+        require(isinstance(collectors, dict) and 0 < len(collectors) <= 16, "invalid collector count")
+        for collector, public in collectors.items():
+            name(collector)
+            decode(public, 32)
     name(plan["id"])
     label(plan["title"])
     label(plan["steward"])
@@ -83,6 +103,7 @@ def check_plan(plan: Doc) -> dict[str, Doc]:
             require(isinstance(profile["witness"], str) and profile["witness"] in WITNESS, "invalid witness class")
         else:
             fields(profile, "observers outcomes resources fresh_for_ms")
+            require(not ruled, f"profile {key} declares no witness class")
         observers = profile["observers"]
         require(isinstance(observers, dict) and 0 < len(observers) <= 64, "profile needs observer keys")
         for observer, public in observers.items():
@@ -103,14 +124,74 @@ def check_plan(plan: Doc) -> dict[str, Doc]:
     require(isinstance(effects, list) and 0 < len(effects) <= 1024, "plan needs 1..1024 required effects")
     indexed: dict[str, Doc] = {}
     for effect in effects:
-        fields(effect, "id title profile subject")
+        if isinstance(effect, dict) and "requires" in effect:
+            fields(effect, "id title profile subject requires")
+            require(isinstance(effect["requires"], str) and effect["requires"] in REQUIRES, "invalid effect requirement")
+            require(ruled, "a state requirement needs a plan that carries the current rules")
+        else:
+            fields(effect, "id title profile subject")
         eid = name(effect["id"])
         label(effect["title"])
         require(eid not in indexed and name(effect["profile"]) in profiles, "duplicate effect or unknown profile")
+        require(effect.get("requires") != "state" or profiles[effect["profile"]]["resources"] is not None,
+                "a state requirement needs a profile with a resource dimension")
         text_map(effect["subject"])
         require(bool(effect["subject"]), "effect needs a scoped subject")
         indexed[eid] = effect
     return indexed
+
+
+def blind(plan: Doc) -> list[Doc]:
+    """What the declared witnesses of each effect are unable to report, read from the plan alone.
+
+    An observer can only emit the outcome classes its profile maps a native code to. A class outside that
+    image cannot appear in any receipt for the effect, whatever happens. For a state requirement the same
+    holds for the resource readings.
+    """
+    check_plan(plan)
+    rows = []
+    for effect in plan["effects"]:
+        profile = plan["profiles"][effect["profile"]]
+        witness = profile.get("witness", "undeclared")
+        if effect.get("requires") == "state":
+            image = set(profile["resources"].values())
+            unseen = [f"resource:{state}" for state in ("matches", "different") if state not in image]
+        else:
+            image = set(profile["outcomes"].values())
+            unseen = [state for state in SIGHT if state not in image]
+        rows.append({"id": effect["id"], "title": effect["title"], "witness": witness,
+                     "requires": effect.get("requires", "occurrence"), "cannot_report": unseen,
+                     "reply_only": witness == "caller"})
+    return rows
+
+
+def declared(plan: Doc) -> Doc:
+    """A plan written today carries the current rules, and with them a witness class on every profile."""
+    check_plan(plan)
+    require("rules" in plan, 'a new plan carries "rules": "' + RULES + '" and a witness class on every profile')
+    return plan
+
+
+def receipt_form(bundle: Doc) -> str:
+    """How this case was written: legacy (a plan without the current rules), or empty, unnumbered, numbered, mixed."""
+    if "rules" not in bundle["plan"]:
+        return "legacy"
+    kinds = {receipt["body"]["type"] for receipt in bundle["receipts"]}
+    if not kinds:
+        return "empty"
+    if kinds == {CHAINED}:
+        return "numbered"
+    return "mixed" if CHAINED in kinds else "unnumbered"
+
+
+def is_challenge(value: Any) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_-]{16,128}", value) is not None
+
+
+def observer_key(plan: Doc, effect_id: str, observer: str) -> str:
+    """An observer is its key. Two profiles may use one name for two keys; the tape follows the key."""
+    effect = next(e for e in plan["effects"] if e["id"] == effect_id)
+    return plan["profiles"][effect["profile"]]["observers"][observer]
 
 
 def empty(plan: Doc) -> Doc:
@@ -119,8 +200,16 @@ def empty(plan: Doc) -> Doc:
 
 
 def validate_body(body: Doc, plan: Doc, anchor: str, effects: dict[str, Doc]) -> str:
-    fields(body, "type plan effect subject observer at outcome_at resource_at outcome resource facts")
-    require(body["type"] == SIGNED and body["plan"] == anchor, "receipt belongs to another plan or format")
+    if isinstance(body, dict) and body.get("type") == CHAINED:
+        fields(body, "type plan effect subject observer at outcome_at resource_at outcome resource facts seq prev challenge run")
+        name(body["run"])
+        require(type(body["seq"]) is int and 1 <= body["seq"] <= 10_000_000, "invalid sequence number")
+        require(body["prev"] is None or is_digest(body["prev"]), "invalid previous-receipt digest")
+        require(body["challenge"] is None or is_challenge(body["challenge"]), "invalid challenge")
+        require("rules" in plan, "a numbered receipt needs a plan that carries the current rules")
+    else:
+        fields(body, "type plan effect subject observer at outcome_at resource_at outcome resource facts")
+    require(body["type"] in {SIGNED, CHAINED} and body["plan"] == anchor, "receipt belongs to another plan or format")
     eid = name(body["effect"])
     effect = effects.get(eid)
     require(effect is not None and body["subject"] == effect["subject"], "receipt subject or effect mismatch")
@@ -141,7 +230,10 @@ def validate_body(body: Doc, plan: Doc, anchor: str, effects: dict[str, Doc]) ->
 
 
 def validate(bundle: Doc, anchor: str, snapshot: str | None = None) -> None:
-    fields(bundle, "format plan receipts")
+    if isinstance(bundle, dict) and "requests" in bundle:
+        fields(bundle, "format plan receipts requests")
+    else:
+        fields(bundle, "format plan receipts")
     require(len(canonical(bundle)) < MAX_BYTES, "canonical snapshot exceeds size limit")
     require(bundle["format"] == FORMAT, "unsupported case format")
     effects = check_plan(bundle["plan"])
@@ -160,15 +252,49 @@ def validate(bundle: Doc, anchor: str, snapshot: str | None = None) -> None:
         identity = digest(body)
         require(identity not in seen, "duplicate observation")
         seen.add(identity)
+    entries = bundle.get("requests", [])
+    require(isinstance(entries, list) and len(entries) <= 10000, "invalid request-note count")
+    require("rules" in bundle["plan"] or "requests" not in bundle, "request notes need a plan that carries the current rules")
+    collectors = bundle["plan"].get("collectors", {})
+    held: set[str] = set()
+    for entry in entries:
+        fields(entry, "body signature")
+        note = entry["body"]
+        fields(note, "type plan effect observer collector challenge head asked_at receipt accepted_at seq prev")
+        require(type(note["seq"]) is int and 1 <= note["seq"] <= 10_000_000, "invalid request-note number")
+        require(note["prev"] is None or is_digest(note["prev"]), "invalid previous-note digest")
+        require(note["type"] == REQUEST and note["plan"] == anchor, "request note belongs to another plan or format")
+        effect = effects.get(name(note["effect"]))
+        require(effect is not None and name(note["observer"]) in bundle["plan"]["profiles"][effect["profile"]]["observers"],
+                "request note names an unknown effect or observer")
+        require(name(note["collector"]) in collectors, "request note from a collector outside the plan")
+        require(is_challenge(note["challenge"]), "invalid challenge")
+        require(note["head"] is None or is_digest(note["head"]), "invalid head digest")
+        asked = instant(note["asked_at"])
+        require((note["receipt"] is None) == (note["accepted_at"] is None), "acceptance needs a receipt and a time")
+        require(note["receipt"] is None or (is_digest(note["receipt"]) and instant(note["accepted_at"]) >= asked),
+                "invalid acceptance")
+        try:
+            Ed25519PublicKey.from_public_bytes(decode(collectors[note["collector"]], 32)).verify(
+                decode(entry["signature"], 64), canonical(note))
+        except InvalidSignature as exc:
+            raise ValueError("invalid collector signature") from exc
+        identity = digest(note)
+        require(identity not in held, "duplicate request note")
+        held.add(identity)
     if snapshot is not None:
         require(digest(bundle) == snapshot, "snapshot differs from retained digest")
 
 
 def attest(bundle: Doc, anchor: str, effect: str, observer: str, at: str, observation: Doc,
-           key: Ed25519PrivateKey) -> Doc:
+           key: Ed25519PrivateKey, chain: Doc | None = None) -> Doc:
+    """Add one signed observation. With `chain` (seq, prev, challenge) the receipt is a numbered link."""
     validate(bundle, anchor)
     fields(observation, "subject outcome resource facts outcome_at resource_at")
     body = {**observation, "type": SIGNED, "plan": anchor, "effect": effect, "observer": observer, "at": at}
+    if chain is not None:
+        fields(chain, "seq prev challenge run")
+        body = {**body, **chain, "type": CHAINED}
     effects = {e["id"]: e for e in bundle["plan"]["effects"]}
     expected = validate_body(body, bundle["plan"], anchor, effects)
     require(encode(key.public_key().public_bytes_raw()) == expected, "signing key differs from authorized observer")
@@ -178,14 +304,179 @@ def attest(bundle: Doc, anchor: str, effect: str, observer: str, at: str, observ
     return result
 
 
+def note_request(bundle: Doc, anchor: str, collector: str, key: Ed25519PrivateKey, request: Doc,
+                 receipt: str | None, accepted_at: str | None) -> Doc:
+    """The collector's signed note of one request: what it asked, the head it held, and what came back.
+
+    All the notes of one collector form one numbered, linked line, whichever observer they are about.
+    """
+    validate(bundle, anchor)
+    fields(request, "effect observer challenge head asked_at")
+    line = [e["body"] for e in bundle.get("requests", []) if e["body"]["collector"] == collector]
+    last = max(line, key=lambda n: n["seq"], default=None)
+    note = {**request, "type": REQUEST, "plan": anchor, "collector": collector, "receipt": receipt,
+            "accepted_at": accepted_at, "seq": 1 if last is None else last["seq"] + 1,
+            "prev": None if last is None else digest(last)}
+    entry = {"body": note, "signature": encode(key.sign(canonical(note)))}
+    result = {**bundle, "requests": [*bundle.get("requests", []), entry]}
+    validate(result, anchor)
+    return result
+
+
+def head_of(bundle: Doc, effect_id: str, observer: str) -> str | None:
+    """The digest of the last receipt this case accepted from the observer of that effect."""
+    plan = bundle["plan"]
+    target = observer_key(plan, effect_id, observer)
+    accepted = [e["body"] for e in bundle.get("requests", [])
+                if e["body"]["receipt"] is not None
+                and observer_key(plan, e["body"]["effect"], e["body"]["observer"]) == target]
+    if not accepted:
+        return None
+    return max(accepted, key=lambda n: (instant(n["accepted_at"]), n["seq"], n["receipt"]))["receipt"]
+
+
+def tape(bundle: Doc, at: str | None = None) -> list[Doc]:
+    """Marks on the numbered tapes of a case. Call on a validated bundle. Every mark sends the case to review.
+
+    The numbered receipts of one observer key form its tape. Inside a run the numbers are consecutive from 1
+    and each receipt names the digest of the one before it. A new run is a restart of the observer: its first
+    receipt names the last receipt the collector held. The request notes of one collector are numbered and
+    linked the same way, and say what was asked and what came back.
+    """
+    plan = bundle["plan"]
+    marks: list[Doc] = []
+    if "rules" not in plan:
+        return marks
+
+    def mark(who: str, kind: str, detail: str) -> None:
+        marks.append({"observer": who, "kind": kind, "detail": detail})
+
+    collected = "collectors" in plan
+    tapes: dict[str, list[Doc]] = defaultdict(list)
+    names: dict[str, str] = {}
+    bodies: dict[str, Doc] = {}
+    for receipt in bundle["receipts"]:
+        body = receipt["body"]
+        bodies[digest(body)] = body
+        if body["type"] == CHAINED:
+            key = observer_key(plan, body["effect"], body["observer"])
+            tapes[key].append(body)
+            names[key] = body["observer"]
+        elif collected:
+            mark(body["observer"], "unchained", "a receipt without a number in a plan that names a collector")
+    for key, chain in sorted(tapes.items()):
+        observer = names[key]
+        own = {digest(b) for b in chain}
+        followers: dict[str, int] = defaultdict(int)
+        runs: dict[str, list[Doc]] = defaultdict(list)
+        for body in chain:
+            runs[body["run"]].append(body)
+            if body["prev"] is not None:
+                followers[body["prev"]] += 1
+        if any(count > 1 for count in followers.values()):
+            mark(observer, "fork", "two receipts follow the same receipt")
+        starts = [min(members, key=lambda b: b["seq"]) for members in runs.values()]
+        if sum(1 for first in starts if first["prev"] is None or first["seq"] > 1) > 1:
+            mark(observer, "restart", "more than one run of this observer starts without naming an earlier receipt")
+        for run, members in sorted(runs.items()):
+            members.sort(key=lambda b: b["seq"])
+            numbers = [b["seq"] for b in members]
+            if len(set(numbers)) != len(numbers):
+                mark(observer, "fork", "two receipts carry the same number")
+            expected = 1
+            for body in members:
+                if body["seq"] > expected:
+                    mark(observer, "gap", f"numbers {expected} to {body['seq'] - 1} are not in the file")
+                elif body["seq"] == expected and expected > 1:
+                    previous = [digest(b) for b in members if b["seq"] == expected - 1]
+                    if body["prev"] not in previous:
+                        mark(observer, "broken_link", f"receipt {body['seq']} does not name receipt {expected - 1}")
+                if body["seq"] == 1 and body["prev"] is not None:
+                    if body["prev"] in own:
+                        mark(observer, "restart", "the observer started a new run after a receipt in the file")
+                    else:
+                        mark(observer, "broken_link", "the receipt before a new run is not in the file")
+                expected = max(expected, body["seq"] + 1)
+
+    def follows(body: Doc, head: str) -> bool:
+        seen: set[str] = set()
+        while body is not None and body["prev"] is not None and body["prev"] not in seen:
+            if body["prev"] == head:
+                return True
+            seen.add(body["prev"])
+            body = bodies.get(body["prev"])
+        return False
+
+    lines: dict[str, list[Doc]] = defaultdict(list)
+    for entry in bundle.get("requests", []):
+        lines[entry["body"]["collector"]].append(entry["body"])
+    for collector, notes in sorted(lines.items()):
+        notes.sort(key=lambda n: n["seq"])
+        numbers = [n["seq"] for n in notes]
+        if len(set(numbers)) != len(numbers):
+            mark(collector, "note_fork", "two request notes carry the same number")
+        expected = 1
+        for note in notes:
+            if note["seq"] > expected:
+                mark(collector, "note_gap", f"request notes {expected} to {note['seq'] - 1} are not in the file")
+            elif note["seq"] == expected and expected > 1:
+                previous = [digest(n) for n in notes if n["seq"] == expected - 1]
+                if note["prev"] not in previous:
+                    mark(collector, "note_link", f"request note {note['seq']} does not name note {expected - 1}")
+            if note["seq"] == 1 and note["prev"] is not None:
+                mark(collector, "note_link", "request note 1 points at an earlier note")
+            expected = max(expected, note["seq"] + 1)
+    latest = None if at is None else instant(at) + SKEW
+    answered: set[str] = set()
+    for entry in bundle.get("requests", []):
+        note = entry["body"]
+        observer = note["observer"]
+        dated = [instant(note["asked_at"])] + ([] if note["accepted_at"] is None else [instant(note["accepted_at"])])
+        if latest is not None and max(dated) > latest:
+            mark(observer, "time", "a request note is dated after the review time")
+        if note["receipt"] is None:
+            mark(observer, "unanswered", f"asked at {note['asked_at']}, no receipt was accepted")
+            continue
+        body = bodies.get(note["receipt"])
+        if body is None:
+            mark(observer, "missing", "a receipt the collector accepted is not in the file")
+            continue
+        if note["receipt"] in answered:
+            mark(observer, "challenge", "one receipt is recorded as the answer to two requests")
+        answered.add(note["receipt"])
+        if body["type"] != CHAINED or body["challenge"] != note["challenge"] or body["effect"] != note["effect"] \
+                or observer_key(plan, body["effect"], body["observer"]) != observer_key(plan, note["effect"], observer):
+            mark(observer, "challenge", "the accepted receipt does not answer this request")
+            continue
+        if note["head"] is not None and not follows(body, note["head"]):
+            mark(observer, "head", f"receipt {body['seq']} does not follow the receipt the collector held")
+        earliest = instant(note["asked_at"]) - SKEW
+        if not earliest <= instant(body["at"]) <= instant(note["accepted_at"]) + SKEW:
+            mark(observer, "time", f"receipt {body['seq']} is stamped outside the request and its acceptance")
+        elif instant(body["outcome_at"]) < earliest or (body["resource_at"] is not None
+                                                        and instant(body["resource_at"]) < earliest):
+            mark(observer, "time", f"receipt {body['seq']} carries a reading older than its request")
+    if collected:
+        for key, chain in sorted(tapes.items()):
+            for body in chain:
+                if digest(body) not in answered:
+                    mark(names[key], "unrequested", f"receipt {body['seq']} has no request note")
+    return marks
+
+
 def merge(bundles: list[Doc], anchor: str) -> Doc:
     require(bool(bundles), "merge requires at least one case")
     receipts: dict[str, Doc] = {}
+    notes: dict[str, Doc] = {}
     for bundle in bundles:
         validate(bundle, anchor)
         for receipt in bundle["receipts"]:
             receipts[digest(receipt["body"])] = receipt
+        for entry in bundle.get("requests", []):
+            notes[digest(entry["body"])] = entry
     result = {**bundles[0], "receipts": [receipts[h] for h in sorted(receipts)]}
+    if notes:
+        result["requests"] = [notes[h] for h in sorted(notes)]
     validate(result, anchor)
     return result
 
@@ -234,6 +525,13 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
                 current = {profile["resources"][b["resource"]] for b in current_sources}
                 resource = next(iter(current)) if len(current) == 1 else "conflict"
                 resource_reason = "inconsistent_observations" if resource == "conflict" else "profile_mapping"
+        if effect.get("requires") == "state":
+            # The requirement is a state at review time: the fresh resource reading decides it.
+            outcome = {"matches": "confirmed", "different": "ruled_out", "conflict": "conflict"}.get(resource, "unknown")
+        witness = profile.get("witness", "undeclared")
+        if outcome == "confirmed" and witness == "caller" and "rules" in plan:
+            # A reply is all this observer reads. It acknowledges; it does not show the record.
+            outcome = "acknowledged"
         if outcome == "repeated":
             supporting = [b for b in bodies if profile["outcomes"][b["outcome"]] == "repeated"]
         else:
@@ -242,7 +540,7 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
                      "outcome_as_of": max((instant(b["outcome_at"]) for b in supporting), default=None),
                      "resource_as_of": resource_time,
                      "resource_reason": resource_reason,
-                     "witness": profile.get("witness", "undeclared"),
+                     "witness": witness,
                      "resource_evidence": sorted(digest(b) for b in current_sources),
                      "outcome_evidence": sorted(digest(b) for b in supporting),
                      "evidence": sorted(digest(b) for b in bodies)})
@@ -250,12 +548,15 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
             timestamp = rows[-1][field]
             if timestamp is not None:
                 rows[-1][field] = timestamp.isoformat().replace("+00:00", "Z")
-    if any(r["outcome"] in {"conflict", "repeated", "ruled_out"} or r["resource"] == "conflict" for r in rows):
+    marks = tape(bundle, at)
+    if any(r["outcome"] in {"conflict", "repeated", "ruled_out"} or r["resource"] == "conflict" for r in rows) or marks:
         status = "needs_review"
     elif all(r["outcome"] == "confirmed" for r in rows):
         status = "effects_confirmed"
+    elif all(r["outcome"] in {"confirmed", "acknowledged"} for r in rows):
+        status = "acknowledged_only"
     else:
         status = "open"
     return {"case": plan["id"], "title": plan["title"], "steward": plan["steward"], "as_of": at,
-            "status": status, "effects": rows, "snapshot": digest(bundle),
+            "status": status, "effects": rows, "blind": blind(plan), "tape": marks, "receipt_form": receipt_form(bundle), "snapshot": digest(bundle),
             "snapshot_pinned": snapshot is not None}

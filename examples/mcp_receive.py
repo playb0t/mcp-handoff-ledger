@@ -34,7 +34,7 @@ async def receive(server: str, server_args: list[str], anchor: str, snapshot: st
                 return result.structuredContent
 
             manifest = await call("case_manifest", {})
-            case.fields(manifest, "format plan receipt_order snapshot")
+            case.fields(manifest, "format plan receipt_order snapshot" + (" requests" if "requests" in manifest else ""))
             order = manifest["receipt_order"]
             case.require(isinstance(order, list) and len(order) <= 10000, "invalid manifest size")
             case.require(manifest["snapshot"] == snapshot and digest(manifest["plan"]) == anchor,
@@ -45,9 +45,11 @@ async def receive(server: str, server_args: list[str], anchor: str, snapshot: st
                 case.require(digest(item["body"]) == receipt_id, "wrong receipt for requested digest")
                 receipts.append(item)
             bundle = {"format": manifest["format"], "plan": manifest["plan"], "receipts": receipts}
+            if "requests" in manifest:
+                bundle["requests"] = manifest["requests"]
             local = case.assess(bundle, anchor, at, snapshot)
             remote = await call("review_case", {"as_of": at})
-            for field in ("case", "effects", "status", "snapshot", "as_of"):
+            for field in ("case", "effects", "status", "snapshot", "as_of", "tape", "receipt_form"):
                 case.require(remote[field] == local[field], "MCP and offline replay disagree")
             return bundle
 

@@ -17,11 +17,12 @@ from .codec import digest, publish, read, write_json
 
 
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(prog="handoff-ledger", description="MCP Handoff Ledger. A black box for agent operations.")
+    root = argparse.ArgumentParser(prog="handoff-ledger", description="MCP Handoff Ledger. Case files for agent operations: a plan, signed observations, an offline check.")
     root.add_argument("--version", action="version", version=__version__)
     commands = root.add_subparsers(dest="command", required=True)
     sample = commands.add_parser("example", help="review a bundled, measured release case offline")
-    sample.add_argument("window", choices=("before", "after"))
+    sample.add_argument("window", choices=("before", "after", "before-0.3", "after-0.3"),
+                        help="before/after: written by this version; the -0.3 pair: the same windows as version 0.3.0 wrote them")
     sample.add_argument("--out", type=Path, help="optionally export the public case file")
     sample.add_argument("--json", action="store_true")
     keygen = commands.add_parser("keygen", help="create a private observer key and print its public key")
@@ -44,7 +45,7 @@ def parser() -> argparse.ArgumentParser:
     review.add_argument("bundle", type=Path)
     review.add_argument("--at", help="UTC cutoff (defaults to now)")
     review.add_argument("--json", action="store_true")
-    review.add_argument("--require-complete", action="store_true", help="return 3 for open or disputed cases")
+    review.add_argument("--require-complete", action="store_true", help="return 3 for every status other than effects_confirmed")
     for cmd in (attach, join, review):
         cmd.add_argument("--anchor", required=True, help="plan digest received from the plan owner")
     review.add_argument("--snapshot", help="independently retained digest of the complete snapshot")
@@ -60,11 +61,17 @@ def parser() -> argparse.ArgumentParser:
     provider.add_argument("--source", type=Path, required=True)
     provider.add_argument("--key", type=Path, required=True)
     provider.add_argument("--history", action="store_true", help="consult the trusted local Git reflog")
+    provider.add_argument("--state", type=Path, help="file where this observer keeps its tape number and head; "
+                                                      "must live outside the observed source")
     collect = commands.add_parser("collect", help="obtain a fresh signed receipt through MCP stdio")
     collect.add_argument("--bundle", type=Path, required=True)
     collect.add_argument("--anchor", required=True)
     collect.add_argument("--effect", required=True)
     collect.add_argument("--out", type=Path, required=True)
+    collect.add_argument("--collector", help="collector name from the plan; with --collector-key the request is "
+                                             "challenged and a signed request note is written")
+    collect.add_argument("--collector-key", type=Path)
+    collect.add_argument("--observer", help="observer to ask, when the effect's profile lists several")
     collect.add_argument("server", nargs=argparse.REMAINDER, help="-- PROGRAM ARG ...")
     queue.configure(commands.add_parser("queue", help="manage a local case queue and transfer custody"))
     return root
@@ -76,6 +83,13 @@ def summary(report: case.Doc) -> str:
     for row in report["effects"]:
         witness = "" if row.get("witness", "undeclared") == "undeclared" else f"  |  witness: {row['witness']}"
         lines.append(f"  {row['id']}  {row['outcome']}  |  resource: {row['resource']}  |  {row['title']}{witness}")
+    if report.get("receipt_form", "legacy") != "legacy":  # a legacy case prints exactly what 0.3.0 printed
+        for row in report["blind"]:
+            if row["cannot_report"]:
+                lines.append(f"  {row['id']}  its witness cannot report: {', '.join(row['cannot_report'])}")
+        for row in report["tape"]:
+            lines.append(f"  tape  {row['observer']}  {row['kind']}: {row['detail']}")
+        lines.append(f"Receipts: {report['receipt_form']}")
     lines.append(f"Snapshot: {report['snapshot']} (independent pin: {report['snapshot_pinned']})")
     return "\n".join(lines)
 
@@ -111,18 +125,35 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "provider":
             from .provider import serve as serve_provider
-            serve_provider(args.bundle, args.anchor, args.effect, args.kind, args.source, args.key, args.history)
+            serve_provider(args.bundle, args.anchor, args.effect, args.kind, args.source, args.key, args.history,
+                           args.state)
             return 0
         if args.command == "review":
             report = case.assess(read(args.bundle), args.anchor, args.at or case.now(), args.snapshot)
             print(json.dumps(report, ensure_ascii=True) if args.json else summary(report))
             return 3 if args.require_complete and report["status"] != "effects_confirmed" else 0
         if args.command == "init":
-            bundle = case.empty(read(args.plan))
+            bundle = case.empty(case.declared(read(args.plan)))
         elif args.command == "collect":
-            from .collect import collect
+            from .collect import collect, request
             command = args.server[1:] if args.server[:1] == ["--"] else args.server
-            bundle = asyncio.run(collect(read(args.bundle), args.anchor, args.effect, command))
+            case.require((args.collector is None) == (args.collector_key is None),
+                         "give --collector and --collector-key together")
+            signer = None
+            if args.collector_key is not None:
+                signer = serialization.load_pem_private_key(args.collector_key.read_bytes(), password=None)
+                case.require(isinstance(signer, Ed25519PrivateKey), "expected an Ed25519 collector key")
+            problem = None
+            if signer is None:
+                bundle = asyncio.run(collect(read(args.bundle), args.anchor, args.effect, command))
+            else:
+                bundle, problem = asyncio.run(request(read(args.bundle), args.anchor, args.effect, command,
+                                                      args.collector, signer, args.observer))
+            if problem is not None:
+                write_json(args.out, bundle)
+                print(f"handoff-ledger: request unanswered ({problem}); the request note is in {args.out}",
+                      file=sys.stderr)
+                return 1
         elif args.command == "merge":
             bundle = case.merge([read(path) for path in args.bundles], args.anchor)
         else:

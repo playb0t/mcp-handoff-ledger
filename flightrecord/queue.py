@@ -65,7 +65,10 @@ def ingest(db: sqlite3.Connection, bundle: case.Doc, anchor: str, snapshot: str 
         case.require(row["anchor"] == anchor, "case ID is already bound to another plan")
         old = json.loads(row["bundle"])
         joined = case.merge([old, bundle], anchor)
-        if len(joined["receipts"]) != len(old["receipts"]):
+        def held(bundle: case.Doc) -> set[str]:
+            return {digest(item["body"]) for item in (*bundle["receipts"], *bundle.get("requests", []))}
+
+        if held(joined) != held(old):  # a new receipt or a new request note; the order of a file is not news
             db.execute("UPDATE cases SET bundle=?, offered=NULL, revision=revision+1 WHERE id=?", (canonical(joined), cid))
             event(db, cid, "evidence_updated_offer_withdrawn" if row["offered"] else "evidence_updated")
     return cid
@@ -95,7 +98,7 @@ def listing(db: sqlite3.Connection, at: str, owner: str | None) -> list[case.Doc
             continue
         report = case.assess(json.loads(row["bundle"]), row["anchor"], at)
         reports.append({**report, "owner": row["owner"], "offer": row["offered"], "revision": row["revision"]})
-    rank = {"needs_review": 0, "open": 1, "effects_confirmed": 2}
+    rank = {"needs_review": 0, "open": 1, "acknowledged_only": 2, "effects_confirmed": 3}
     return sorted(reports, key=lambda report: (rank[report["status"]], report["case"]))
 
 

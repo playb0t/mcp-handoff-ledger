@@ -15,13 +15,13 @@ from . import case
 
 
 def registry_profile(public_key: str) -> case.Doc:
-    return {"observers": {"registry-reader": public_key},
+    return {"observers": {"registry-reader": public_key}, "witness": "actor",
             "outcomes": {"row_matches": "confirmed", "unresolved": "unknown"},
             "resources": None, "fresh_for_ms": None}
 
 
 def channel_profile(public_key: str) -> case.Doc:
-    return {"observers": {"channel-reader": public_key},
+    return {"observers": {"channel-reader": public_key}, "witness": "actor",
             "outcomes": {"activation_recorded": "confirmed", "unresolved": "unknown"},
             "resources": {"desired": "matches", "another": "different", "unavailable": "unknown"},
             "fresh_for_ms": 60000}

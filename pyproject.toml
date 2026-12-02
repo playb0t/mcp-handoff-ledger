@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-handoff-ledger"
-version = "0.3.0"
-description = "MCP Handoff Ledger: a black box for agent operations with signed, portable evidence"
+version = "0.4.0"
+description = "MCP Handoff Ledger: a case file for one agent operation, with signed observations and an offline check"
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.11"

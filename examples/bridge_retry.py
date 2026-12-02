@@ -78,15 +78,18 @@ def plans(bridge_key: str, caller_key: str) -> dict[str, case.Doc]:
                "outcomes": {"ran_once": "confirmed", "ran_repeatedly": "repeated", "not_run": "unknown"}}
     caller_view = {"observers": {"platform": caller_key}, "witness": "caller", "resources": None, "fresh_for_ms": None,
                    "outcomes": {"reply_seen": "confirmed", "no_reply_yet": "pending"}}
+    # For the delivery of the reply the platform is the system of record: it is where the reply arrives.
+    delivery = {"observers": {"platform": caller_key}, "witness": "independent", "resources": None, "fresh_for_ms": None,
+                "outcomes": {"reply_seen": "confirmed", "no_reply_yet": "pending"}}
 
     def plan(name: str, turn_profile: str) -> case.Doc:
-        return {"id": name, "title": "Answer one chat event: run the turn once and deliver the reply",
+        return {"id": name, "title": "Answer one chat event: run the turn once and deliver the reply", "rules": case.RULES,
                 "steward": "bridge-on-call",
                 "effects": [{"id": "turn", "title": "The turn ran exactly once", "profile": turn_profile, "subject": SUBJECT},
-                            {"id": "reply", "title": "The reply reached the user", "profile": "caller-view",
+                            {"id": "reply", "title": "The reply reached the user", "profile": "delivery",
                              "subject": SUBJECT}],
-                "profiles": {"turn-log": own_log, "caller-view": caller_view} if turn_profile == "turn-log"
-                else {"caller-view": caller_view}}
+                "profiles": {"turn-log": own_log, "delivery": delivery} if turn_profile == "turn-log"
+                else {"caller-view": caller_view, "delivery": delivery}}
 
     return {"bridge keeps a turn log": plan("with-turn-log", "turn-log"),
             "caller is the only witness": plan("caller-only", "caller-view")}
@@ -132,9 +135,9 @@ def run(keep_prepared_reply: bool, out: Path | None = None) -> dict[str, list[ca
 
 
 EXPECTED = {(False, "bridge keeps a turn log"): ["open", "needs_review"],
-            (False, "caller is the only witness"): ["open", "effects_confirmed"],
+            (False, "caller is the only witness"): ["open", "acknowledged_only"],
             (True, "bridge keeps a turn log"): ["open", "effects_confirmed"],
-            (True, "caller is the only witness"): ["open", "effects_confirmed"]}
+            (True, "caller is the only witness"): ["open", "acknowledged_only"]}
 
 
 def main() -> int:

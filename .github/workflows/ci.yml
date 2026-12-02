@@ -27,3 +27,7 @@ jobs:
       - run: python -B recorder-v0.1/run.py
       - run: handoff-ledger example before
       - run: python -B examples/bridge_retry.py
+      - run: python -B examples/stale_grant.py
+      - run: python -B examples/revoked_access.py
+      - run: python -B tests/tamper_table.py
+      - run: python -B tests/mutation_check.py

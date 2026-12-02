@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0
+
+- **What a witness cannot report.** `review` lists, for every effect, the outcome classes its observer has no native code for. It is computed from the plan alone and printed before any receipt exists. The JSON report carries it under `blind`.
+- **A reply acknowledges; a record confirms.** An effect whose witness class is `caller` reads `acknowledged` where it used to read `confirmed`, and a case that rests on such an effect reads `acknowledged_only`. `review --require-complete` returns 3 for it.
+- **State requirements.** An effect may declare `"requires": "state"`. Its outcome then follows the fresh resource reading, so "revoked, and still accepted" reads `ruled_out` and the case `needs_review`.
+- **The numbered tape.** A plan may name `collectors`. Providers started with `--state` sign numbered receipts that name the receipt before them, the collector's challenge and their run. `collect --collector NAME --collector-key KEY` sends the challenge and signs a numbered request note for every request, answered or not; in the library this is `collect.request`, and `collect.collect` keeps its signature and return value. `review` lists the marks: `gap`, `fork`, `broken_link`, `restart`, `unchained`, `unrequested`, `unanswered`, `missing`, `challenge`, `head`, `time`, `note_gap`, `note_fork`, `note_link`. Every mark sends the case to `needs_review`.
+- **A rules marker in the plan.** A plan written with this version carries `"rules": "flight-record/rules-2"` and a `witness` class on every profile. `init` refuses a plan without them. The marker is inside the pinned plan, so the plan digest covers which reading applies.
+- New examples `examples/stale_grant.py` and `examples/revoked_access.py`. `examples/bridge_retry.py` gives the delivery of the reply its own profile: for that effect the platform is the record.
+- `tests/tamper_table.py` and `tests/mutation_check.py` reproduce the figures below.
+- The local queue lists `acknowledged_only` and takes in a file whose only addition is a request note.
+
+Measured, by command. `python tests/tamper_table.py` runs six things an observer can do to its own receipts (withhold one; observe twice and hand over the second; stamp one earlier; stamp one later; report a class outside the mapping; sign the history again afterwards). Against the 0.3.0 release it prints `acts 1 to 6 marked: 1 of 6`, against this version `acts 1 to 6 marked: 6 of 6`. `python tests/mutation_check.py` makes one textual break in the package at a time and requires the unit suite to fail; it prints `mutants: 60  killed: 60  survived: 0  stale: 0`.
+
+What the tape does not show is stated once, in the guide under "Where the check's sight ends". In short: a record changed before it was read; an observer and a collector run by one party, which is the case when `collect` starts the provider itself; requests a collector did not note; the end of a collector's line of notes without a snapshot digest kept outside the file. One collector keeps one copy of a case and asks in sequence.
+
+Compatibility, as measured. A plan without the rules marker is read as 0.3.0 read it: the two samples written by 0.3.0 ship unchanged as `before-0.3.json` and `after-0.3.json`, review to the same statuses, and print the same text. A witness class in such a plan keeps the meaning it had in 0.3.0: it is printed, and a reply still reads `confirmed` there. `before.json` and `after.json` are new files written by this version through the collector and both providers. A 0.3.0 reader refuses a plan that carries `rules`, `collectors` or `requires`, and refuses a numbered receipt or a file with request notes. The JSON report gains `blind`, `tape` and `receipt_form`.
+
+How the tape was chosen. The observer is started and keyed by the party whose system it reads, and nothing in this project can change that. What can change is how many of its acts leave no trace. A counter alone does not hold, because the key holder can sign a clean history afterwards; the collector therefore keeps the last receipt it accepted and sends it with the next request, and writes its own numbered note of each request. A recorder that only watches calls from the caller's side was set aside: it never sees the record of the system that performed the effect.
+
 ## 0.3.0
 
 - A profile can map a native code to `repeated`. The effect then reads `repeated` and the case `needs_review`, separately from `conflict`.

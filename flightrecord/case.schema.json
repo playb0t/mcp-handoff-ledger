@@ -15,6 +15,13 @@
       "items": {
         "$ref": "#/$defs/receipt"
       }
+    },
+    "requests": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/request_note"
+      }
     }
   },
   "required": [
@@ -170,6 +177,13 @@
         },
         "subject": {
           "$ref": "#/$defs/subject"
+        },
+        "requires": {
+          "enum": [
+            "occurrence",
+            "state"
+          ],
+          "description": "occurrence (default): the effect happened at least once. state: the fresh resource reading decides the effect at review time."
         }
       },
       "required": [
@@ -210,6 +224,23 @@
           "items": {
             "$ref": "#/$defs/effect"
           }
+        },
+        "collectors": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 16,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "description": "Public keys of the parties that ask observers to observe and sign a request note for every request."
+        },
+        "rules": {
+          "const": "flight-record/rules-2",
+          "description": "Pinned with the plan. A plan that carries it is read with witness sight and the numbered tape, and declares a witness class on every profile. A plan without it is read as version 0.3.0 read it."
         }
       },
       "required": [
@@ -219,7 +250,41 @@
         "profiles",
         "effects"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "collectors": [
+          "rules"
+        ]
+      },
+      "if": {
+        "required": [
+          "rules"
+        ]
+      },
+      "then": {
+        "properties": {
+          "profiles": {
+            "additionalProperties": {
+              "required": [
+                "witness"
+              ]
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "effects": {
+            "items": {
+              "not": {
+                "required": [
+                  "requires"
+                ]
+              }
+            }
+          }
+        }
+      }
     },
     "observation": {
       "type": "object",
@@ -299,7 +364,14 @@
       "type": "object",
       "properties": {
         "body": {
-          "$ref": "#/$defs/observation"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/observation"
+            },
+            {
+              "$ref": "#/$defs/numbered_observation"
+            }
+          ]
         },
         "signature": {
           "type": "string",
@@ -311,6 +383,267 @@
         "signature"
       ],
       "additionalProperties": false
+    },
+    "numbered_observation": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "flight-record/observation-2"
+        },
+        "plan": {
+          "$ref": "#/$defs/digest"
+        },
+        "effect": {
+          "$ref": "#/$defs/id"
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
+        "observer": {
+          "$ref": "#/$defs/id"
+        },
+        "at": {
+          "$ref": "#/$defs/utc"
+        },
+        "outcome_at": {
+          "$ref": "#/$defs/utc"
+        },
+        "resource_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/utc"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "$ref": "#/$defs/id"
+        },
+        "resource": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "facts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/label"
+          },
+          "minProperties": 0,
+          "maxProperties": 64
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "prev": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "challenge": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "run": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "type",
+        "plan",
+        "effect",
+        "subject",
+        "observer",
+        "at",
+        "outcome_at",
+        "resource_at",
+        "outcome",
+        "resource",
+        "facts",
+        "seq",
+        "prev",
+        "challenge",
+        "run"
+      ],
+      "additionalProperties": false,
+      "description": "A numbered receipt body: one link of an observer's tape."
+    },
+    "request_note": {
+      "type": "object",
+      "required": [
+        "body",
+        "signature"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "plan",
+            "effect",
+            "observer",
+            "collector",
+            "challenge",
+            "head",
+            "asked_at",
+            "receipt",
+            "accepted_at",
+            "seq",
+            "prev"
+          ],
+          "properties": {
+            "type": {
+              "const": "flight-record/request-1"
+            },
+            "plan": {
+              "$ref": "#/$defs/digest"
+            },
+            "effect": {
+              "$ref": "#/$defs/id"
+            },
+            "observer": {
+              "$ref": "#/$defs/id"
+            },
+            "collector": {
+              "$ref": "#/$defs/id"
+            },
+            "challenge": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            },
+            "head": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/digest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "asked_at": {
+              "$ref": "#/$defs/utc"
+            },
+            "receipt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/digest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "accepted_at": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/utc"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            },
+            "prev": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/digest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "receipt": {
+                  "type": "null"
+                },
+                "accepted_at": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "properties": {
+                "receipt": {
+                  "$ref": "#/$defs/digest"
+                },
+                "accepted_at": {
+                  "$ref": "#/$defs/utc"
+                }
+              }
+            }
+          ]
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "description": "The collector's signed note of one request: what it asked, the head it held, what came back and when."
+    }
+  },
+  "if": {
+    "properties": {
+      "plan": {
+        "not": {
+          "required": [
+            "rules"
+          ]
+        }
+      }
+    }
+  },
+  "then": {
+    "not": {
+      "required": [
+        "requests"
+      ]
+    },
+    "properties": {
+      "receipts": {
+        "items": {
+          "properties": {
+            "body": {
+              "$ref": "#/$defs/observation"
+            }
+          }
+        }
+      }
     }
   }
 }

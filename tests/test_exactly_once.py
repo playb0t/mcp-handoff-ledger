@@ -75,10 +75,12 @@ class RepeatedOccurrenceTests(unittest.TestCase):
         pins = read(samples / "pins.json")
         expected = {"before": ("open", ["confirmed", "unknown"]), "after": ("effects_confirmed", ["confirmed", "confirmed"])}
         for window, (status, outcomes) in expected.items():
-            report = case.assess(read(samples / f"{window}.json"), pins[window]["anchor"], pins[window]["at"],
-                                 pins[window]["snapshot"])
-            self.assertEqual((report["status"], [row["outcome"] for row in report["effects"]]), (status, outcomes))
-            self.assertEqual({row["witness"] for row in report["effects"]}, {"undeclared"})
+            # The pair written by 0.3.0 declares no witness class; the pair written today declares one.
+            for name, witness in ((window + "-0.3", "undeclared"), (window, "actor")):
+                report = case.assess(read(samples / f"{name}.json"), pins[name]["anchor"], pins[name]["at"],
+                                     pins[name]["snapshot"])
+                self.assertEqual((report["status"], [row["outcome"] for row in report["effects"]]), (status, outcomes))
+                self.assertEqual({row["witness"] for row in report["effects"]}, {witness})
 
 
 class BridgeExampleTests(unittest.TestCase):
@@ -94,7 +96,7 @@ class BridgeExampleTests(unittest.TestCase):
         self.assertEqual((turn["bridge keeps a turn log"]["outcome"], turn["bridge keeps a turn log"]["witness"]),
                          ("repeated", "actor"))
         self.assertEqual((turn["caller is the only witness"]["outcome"], turn["caller is the only witness"]["witness"]),
-                         ("confirmed", "caller"))
+                         ("acknowledged", "caller"))
 
 
 if __name__ == "__main__":
