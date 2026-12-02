@@ -51,7 +51,7 @@ handoff-ledger attest initial.json observation.json --key observer.pem --effect 
 handoff-ledger merge registry-branch.json channel-branch.json --anchor PLAN_DIGEST --out handoff.json
 ```
 
-Copy the public key printed by `keygen` into the plan before initialization. Keep the unencrypted private key in an operator-controlled location. Each signer receives the trusted plan anchor. An observation contains the exact effect subject and the fields below; the subject values must match the plan. Use different destinations for each version. The writer refuses to overwrite an existing file.
+Values in a `subject`, in `facts` and in a mapping are text: write `"3"`, not `3`. Copy the public key printed by `keygen` into the plan before initialization. Keep the unencrypted private key in an operator-controlled location. Each signer receives the trusted plan anchor. An observation contains the exact effect subject and the fields below; the subject values must match the plan. Use different destinations for each version. The writer refuses to overwrite an existing file.
 
 ```json
 {
@@ -158,6 +158,23 @@ handoff-ledger provider initial.json --anchor PLAN_DIGEST --effect register --ki
 handoff-ledger collect --bundle initial.json --effect register --anchor PLAN_DIGEST --collector shift-collector --collector-key collector.pem --out observed.json -- /absolute/path/to/trusted-provider
 ```
 
+A source of your own takes `--kind command` and a reader: any program that reads the effect's subject as JSON on standard input and prints one observation as JSON. Only `outcome` is required; `facts`, `resource`, `outcome_at` and `resource_at` are optional, the subject comes from the plan, and a missing time is the moment the reader returned.
+
+```console
+handoff-ledger provider initial.json --anchor PLAN_DIGEST --effect upload --kind command --observer log-reader --key observer.pem --state log-reader.state.json --source jobs.jsonl -- python read_log.py jobs.jsonl
+```
+
+```python
+# read_log.py: says whether the job log holds a finished upload for the subject's job
+import json, sys
+subject = json.load(sys.stdin)
+rows = [json.loads(line) for line in open(sys.argv[1], encoding="utf-8")]
+hits = [r for r in rows if r["job"] == subject["job"] and r["step"] == "upload" and r["status"] == "done"]
+print(json.dumps({"outcome": "done" if hits else "absent", "facts": {"matching_lines": str(len(hits))}}))
+```
+
+`--observer` names the observer in your plan's profile, and `--key` must be that observer's key. `--source` is optional here and only keeps the state file out of the source. A reader that exits with an error, prints something else or runs longer than 30 seconds leaves the request unanswered; it is never read as a negative observation. Put that provider line after the `--` of `collect`, as with the shipped kinds.
+
 Three things then happen on every request.
 
 - The collector draws a fresh challenge and sends it with the digest of the last receipt this case accepted from that observer.
@@ -245,7 +262,7 @@ python examples/case_handoff.py --mcp
 
 This creates disposable local stores, commits a registry row, cuts the predecessor before or after Git activation, and advances the channel with a later release. The MCP client then requests fresh receipts from separate Git and SQLite provider processes. The producer serves the plan and ordered receipts to a receiver, which rebuilds the case and verifies independent pins. The demo also offers and accepts each case and produces a local HTML queue. `python examples/case_handoff.py` runs the same native scenarios without MCP. The demo provisions its own test trust and identities.
 
-The provider's MCP surface is one tool, `observe_effect`, which never writes into the source it observes. Its source path, key, effect and state file are chosen when starting the process. The client cannot change them through tool arguments; the two optional arguments it may send are the collector's `challenge` and `head`. A separate snapshot server exposes `case_manifest`, `get_receipt` and `review_case`; it captures a single validated file at startup, and its manifest carries the request notes. The SDK receiver [example](../examples/mcp_receive.py) reconstructs the handed-off bytes in canonical form. For a custom connector, implement `observe_effect` to return a signed receipt as structured output, then run:
+The provider's MCP surface is one tool, `observe_effect`, which never writes into the source it observes. Its source path, key, effect, state file and reader command are chosen when starting the process. The client cannot change them through tool arguments; the two optional arguments it may send are the collector's `challenge` and `head`. A separate snapshot server exposes `case_manifest`, `get_receipt` and `review_case`; it captures a single validated file at startup, and its manifest carries the request notes. The SDK receiver [example](../examples/mcp_receive.py) reconstructs the handed-off bytes in canonical form. For a custom connector, implement `observe_effect` to return a signed receipt as structured output, then run:
 
 ```console
 handoff-ledger collect --bundle initial.json --effect register --anchor PLAN_DIGEST --out observed.json -- /absolute/path/to/trusted-provider

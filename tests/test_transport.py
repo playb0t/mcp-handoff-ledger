@@ -83,6 +83,41 @@ class TransportTests(unittest.TestCase):
         third = self.ask(second)
         self.assertEqual(self.review(third), ("needs_review", ["restart"]))
 
+    def test_a_source_of_your_own_reaches_the_tape_from_the_command_line(self) -> None:
+        log = self.folder / "jobs.jsonl"
+        log.write_text('{"job": "export-417", "step": "upload", "status": "done"}\n', encoding="utf-8")
+        reader = self.folder / "read_log.py"
+        reader.write_text(
+            "import json, sys\n"
+            "subject = json.load(sys.stdin)\n"
+            "rows = [json.loads(line) for line in open(sys.argv[1], encoding='utf-8')]\n"
+            "hits = [r for r in rows if r['job'] == subject['job'] and r['step'] == 'upload' and r['status'] == 'done']\n"
+            "print(json.dumps({'outcome': 'done' if hits else 'absent', 'facts': {'matching_lines': str(len(hits))}}))\n",
+            encoding="utf-8")
+        public = lambda key: case.encode(key.public_key().public_bytes_raw())  # noqa: E731
+        plan = {"id": "export-417", "title": "Render the export and upload it", "steward": "export-team",
+                "rules": case.RULES, "collectors": {"shift-collector": public(self.collector)},
+                "profiles": {"job-log/1": {"observers": {"log-reader": public(self.observer)}, "witness": "actor",
+                                           "resources": None, "fresh_for_ms": None,
+                                           "outcomes": {"done": "confirmed", "absent": "unknown"}}},
+                "effects": [{"id": "upload", "title": "Export uploaded", "profile": "job-log/1",
+                             "subject": {"job": "export-417"}}]}
+        anchor, initial, out = digest(plan), self.folder / "own.case.json", self.folder / "own.observed.json"
+        write_json(initial, case.empty(plan))
+        state = self.folder / "log-reader.state.json"
+        tool = [sys.executable, "-B", "-m", "flightrecord"]
+        run = subprocess.run([*tool, "collect", "--bundle", str(initial), "--effect", "upload", "--anchor", anchor,
+                              "--collector", "shift-collector", "--collector-key", str(self.collector_pem),
+                              "--out", str(out), "--", *tool, "provider", str(initial), "--anchor", anchor,
+                              "--effect", "upload", "--kind", "command", "--observer", "log-reader",
+                              "--key", str(self.observer_pem), "--state", str(state), "--source", str(log),
+                              "--", sys.executable, str(reader), str(log)],
+                             cwd=ROOT, capture_output=True, text=True, timeout=120)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        report = case.assess(read(out), anchor, case.now())
+        self.assertEqual((report["status"], report["tape"], report["receipt_form"]), ("effects_confirmed", [], "numbered"))
+        self.assertEqual(read(out)["receipts"][0]["body"]["facts"], {"matching_lines": "1"})
+
     def test_the_command_line_notes_a_request_that_got_no_numbered_answer(self) -> None:
         out = self.folder / "observed.json"
         run = subprocess.run([sys.executable, "-B", "-m", "flightrecord", "collect", "--bundle", str(self.initial),

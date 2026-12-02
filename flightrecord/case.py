@@ -51,7 +51,9 @@ def text_map(obj: Any, maximum: int = 64) -> None:
     require(isinstance(obj, dict) and len(obj) <= maximum, "expected a bounded string map")
     for key, value in obj.items():
         name(key)
-        label(value)
+        require(isinstance(value, str) and bool(value.strip()) and len(value) <= 1024 and value.isprintable(),
+                f"expected nonempty printable text for '{key}': values in a subject, in facts and in a mapping "
+                "are text")
 
 
 def instant(value: Any) -> datetime:

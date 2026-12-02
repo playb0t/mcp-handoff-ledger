@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1
+
+- `provider --kind command` serves a source of your own: `-- PROGRAM ARG ...` names a reader that gets the effect's subject as JSON on standard input and prints one observation as JSON. With `--state` its receipts are numbered, so any source reaches the numbered tape from the command line. `--observer` names the observer in the plan's profile.
+- A value that is not text in a `subject`, in `facts` or in a mapping is refused with the name of the field.
+- The guide gains the reader's contract with a ten-line example, and says that those values are text.
+
+Why. A first-use session on 0.4.0 with a source that was neither Git nor SQLite reached a first accepted case file from the command line, and reached the numbered tape only through Python calls copied from `examples/case_handoff.py`: `provider --kind` offered two kinds. The same session lost an attempt to an error that did not name the field. No file format changes; a 0.4.0 case reads the same.
+
 ## 0.4.0
 
 - **What a witness cannot report.** `review` lists, for every effect, the outcome classes its observer has no native code for. It is computed from the plan alone and printed before any receipt exists. The JSON report carries it under `blind`.

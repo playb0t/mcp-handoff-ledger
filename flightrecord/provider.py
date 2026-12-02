@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import secrets
+import subprocess
 from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
@@ -71,8 +72,39 @@ def observe(seed: case.Doc, anchor: str, effect_id: str, observer: str, native: 
     return receipt
 
 
-def prepare(bundle_path: Path, anchor: str, effect_id: str, kind: str, source: Path, key_path: Path,
-            include_history: bool, state_path: Path | None = None):
+READER_SECONDS = 30
+
+
+def read_command(reader: list[str], subject: case.Doc) -> case.Doc:
+    """Run the operator's own reader and take its one observation.
+
+    The reader gets the effect's subject as JSON on standard input and prints one JSON object: `outcome` (a
+    native code of the profile) and optionally `facts`, `resource`, `outcome_at`, `resource_at`. The subject is
+    filled in from the plan, a missing time is the moment the reader returned. A reader that fails, takes longer
+    than READER_SECONDS or prints anything else is an error, never a negative reading.
+    """
+    try:
+        run = subprocess.run(reader, input=json.dumps(subject), capture_output=True, text=True,
+                             timeout=READER_SECONDS)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ValueError(f"the reader command could not be run to its end: {exc}") from exc
+    case.require(run.returncode == 0, f"the reader command exited with {run.returncode}")
+    try:
+        printed = json.loads(run.stdout)
+    except json.JSONDecodeError as exc:
+        raise ValueError("the reader command did not print one JSON object") from exc
+    case.require(isinstance(printed, dict) and "outcome" in printed
+                 and set(printed) <= {"outcome", "facts", "resource", "outcome_at", "resource_at"},
+                 "the reader command prints outcome and, optionally, facts, resource, outcome_at, resource_at")
+    returned = case.now()
+    resource = printed.get("resource")
+    return {"subject": subject, "outcome": printed["outcome"], "facts": printed.get("facts", {}),
+            "outcome_at": printed.get("outcome_at", returned), "resource": resource,
+            "resource_at": printed.get("resource_at", None if resource is None else returned)}
+
+
+def prepare(bundle_path: Path, anchor: str, effect_id: str, kind: str, source: Path | None, key_path: Path,
+            include_history: bool, state_path: Path | None = None, observer_name: str | None = None):
     """Everything the provider checks before it serves: the plan, the key, the profile and the state file."""
     original = read(bundle_path)
     case.validate(original, anchor)
@@ -83,31 +115,45 @@ def prepare(bundle_path: Path, anchor: str, effect_id: str, kind: str, source: P
     private = serialization.load_pem_private_key(key_path.read_bytes(), password=None)
     case.require(isinstance(private, Ed25519PrivateKey), "expected an Ed25519 observer")
     public = case.encode(private.public_key().public_bytes_raw())
-    if kind == "sqlite":
+    if kind == "command":
+        # A source of the operator's own: the plan's profile is the operator's, and the key must be in it.
         case.require(not include_history, "Git history flag applies to Git only")
-        expected, observer = registry_profile(public), "registry-reader"
+        observers = seed["plan"]["profiles"][effect["profile"]]["observers"]
+        case.require(observer_name is not None, "name the observer of your profile with --observer")
+        case.require(observers.get(observer_name) == public, "the key is not that observer's key in the plan")
+        observer = observer_name
     else:
-        expected, observer = channel_profile(public), "channel-reader"
-    # A plan written before witness classes were declared carries the same profile without the field.
-    older = {key: value for key, value in expected.items() if key != "witness"}
-    case.require(seed["plan"]["profiles"][effect["profile"]] in (expected, older),
-                 "native observer profile or key differs")
+        case.require(observer_name is None, "--observer applies to --kind command only")
+        case.require(source is not None, "--source is required for this kind")
+        if kind == "sqlite":
+            case.require(not include_history, "Git history flag applies to Git only")
+            expected, observer = registry_profile(public), "registry-reader"
+        else:
+            expected, observer = channel_profile(public), "channel-reader"
+        # A plan written before witness classes were declared carries the same profile without the field.
+        older = {key: value for key, value in expected.items() if key != "witness"}
+        case.require(seed["plan"]["profiles"][effect["profile"]] in (expected, older),
+                     "native observer profile or key differs")
     if state_path is not None:
         case.require("rules" in seed["plan"], "a numbered tape needs a plan that carries the current rules")
-        outside(source, state_path)
+        if source is not None:
+            outside(source, state_path)
         load_state(state_path, anchor, observer)
     return seed, effect, observer, private
 
 
-def serve(bundle_path: Path, anchor: str, effect_id: str, kind: str, source: Path,
-          key_path: Path, include_history: bool, state_path: Path | None = None) -> None:
+def serve(bundle_path: Path, anchor: str, effect_id: str, kind: str, source: Path | None,
+          key_path: Path, include_history: bool, state_path: Path | None = None,
+          observer_name: str | None = None, reader: list[str] | None = None) -> None:
     try:
         from mcp.server.fastmcp import FastMCP
         from mcp.types import ToolAnnotations
     except ImportError as exc:
         raise ImportError("install the MCP extra: python -m pip install '.[mcp]'") from exc
     seed, effect, observer, private = prepare(bundle_path, anchor, effect_id, kind, source, key_path,
-                                              include_history, state_path)
+                                              include_history, state_path, observer_name)
+    case.require(kind != "command" or bool(reader), "give the reader command after --")
+    case.require(kind == "command" or not reader, "a reader command applies to --kind command only")
     api = FastMCP("MCP Handoff Ledger evidence source")
 
     # The tool never writes into the source. With a state file it does write that file on every call.
@@ -118,7 +164,9 @@ def serve(bundle_path: Path, anchor: str, effect_id: str, kind: str, source: Pat
         `challenge` and `head` come from a collector: the receipt carries the challenge, and a restarted
         observer names the head as the receipt before its new run.
         """
-        if kind == "sqlite":
+        if kind == "command":
+            native = read_command(reader, effect["subject"])
+        elif kind == "sqlite":
             native = observe_registry(source, effect["subject"])
         else:
             native = observe_channel(source, effect["subject"], history=include_history)

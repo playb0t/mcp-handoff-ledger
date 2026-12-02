@@ -118,6 +118,23 @@ MUTANTS: list[tuple[str, ...]] = [
     ("the queue treats a reordered file as news", "if held(joined) != held(old):", "if canonical(joined) != canonical(old):",
      "flightrecord/queue.py"),
     ("the queue cannot rank an acknowledged case", '"acknowledged_only": 2, ', "", "flightrecord/queue.py"),
+    ("a failed reader is read as an observation",
+     'case.require(run.returncode == 0, f"the reader command exited with {run.returncode}")', "pass",
+     "flightrecord/provider.py"),
+    ("a reader may print fields of its own",
+     'and set(printed) <= {"outcome", "facts", "resource", "outcome_at", "resource_at"},', "and True,",
+     "flightrecord/provider.py"),
+    ("a reader may leave the outcome out", 'case.require(isinstance(printed, dict) and "outcome" in printed',
+     "case.require(isinstance(printed, dict)", "flightrecord/provider.py"),
+    ("any key may serve a source of your own",
+     'case.require(observers.get(observer_name) == public, "the key is not that observer\'s key in the plan")', "pass",
+     "flightrecord/provider.py"),
+    ("a source of your own needs no observer name",
+     'case.require(observer_name is not None, "name the observer of your profile with --observer")', "pass",
+     "flightrecord/provider.py"),
+    ("the error for a value that is not text names no field",
+     "f\"expected nonempty printable text for '{key}': values in a subject, in facts and in a mapping \"",
+     '"expected nonempty printable text; "'),
 ]
 
 

@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import sys
 import tempfile
 import unittest
 from contextlib import closing
@@ -286,11 +287,74 @@ class ProviderStartTests(unittest.TestCase):
         extra = {p.name for p in self.folder.iterdir()} - {"registry.sqlite", "reader.pem"}
         self.assertLessEqual(extra, {"registry.sqlite-shm", "registry.sqlite-wal"})
 
+    def test_a_source_of_your_own_names_its_observer_and_holds_that_observers_key(self) -> None:
+        own = {"id": "export-417", "title": "Export", "steward": "ops", "rules": case.RULES,
+               "profiles": {"job-log/1": {"observers": {"log-reader": public(self.key)}, "witness": "actor",
+                                          "resources": None, "fresh_for_ms": None, "outcomes": {"done": "confirmed"}}},
+               "effects": [{"id": "upload", "title": "Uploaded", "profile": "job-log/1", "subject": {"job": "export-417"}}]}
+        path = self.folder / "own.case.json"
+        write_json(path, case.empty(own))
+        state = self.folder / "log-reader.state.json"
+
+        def start(observer, source=None, kind="command", key=None):
+            return provider.prepare(path, digest(own), "upload", kind, source, key or self.key_path, False, state, observer)
+
+        self.assertEqual(start("log-reader")[2], "log-reader")
+        with self.assertRaisesRegex(ValueError, "name the observer"):
+            start(None)
+        with self.assertRaisesRegex(ValueError, "not that observer's key"):
+            start("someone-else")
+        stranger = self.folder / "stranger.pem"
+        stranger.write_bytes(Ed25519PrivateKey.generate().private_bytes(
+            serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+        with self.assertRaisesRegex(ValueError, "not that observer's key"):
+            start("log-reader", key=stranger)
+        with self.assertRaisesRegex(ValueError, "outside the observed source"):
+            start("log-reader", source=self.folder)
+        with self.assertRaisesRegex(ValueError, "--source is required"):
+            start(None, kind="sqlite")
+
     def test_a_plan_without_the_rules_marker_gets_no_state_file(self) -> None:
         path, anchor = self.case_file(rules=False)
         self.assertEqual(self.start(path, anchor, None)[2], "registry-reader")
         with self.assertRaisesRegex(ValueError, "numbered tape needs a plan"):
             self.start(path, anchor, self.folder / "reader.state.json")
+
+
+class ReaderCommandTests(unittest.TestCase):
+    """A source of the operator's own: a command that prints one observation."""
+
+    SUBJECT = {"job": "export-417", "step": "upload"}
+
+    def reader(self, body: str) -> list[str]:
+        return [sys.executable, "-c", body]
+
+    def test_the_reader_gets_the_subject_and_its_observation_is_completed(self) -> None:
+        echo = ("import json, sys; subject = json.load(sys.stdin); "
+                "print(json.dumps({'outcome': 'done', 'facts': {'step': subject['step']}}))")
+        native = provider.read_command(self.reader(echo), self.SUBJECT)
+        self.assertEqual((native["subject"], native["outcome"], native["facts"], native["resource"], native["resource_at"]),
+                         (self.SUBJECT, "done", {"step": "upload"}, None, None))
+        case.instant(native["outcome_at"])
+        with_resource = "import json; print(json.dumps({'outcome': 'done', 'resource': 'current'}))"
+        self.assertIsNotNone(provider.read_command(self.reader(with_resource), self.SUBJECT)["resource_at"])
+
+    def test_a_reader_that_fails_is_an_error_and_never_a_reading(self) -> None:
+        for body, message in (("import sys; sys.exit(3)", "exited with 3"),
+                              ("print('not json')", "did not print one JSON object"),
+                              ("import json; print(json.dumps({'facts': {}}))", "prints outcome"),
+                              ("import json; print(json.dumps({'outcome': 'done', 'subject': {}}))", "prints outcome")):
+            with self.assertRaisesRegex(ValueError, message):
+                provider.read_command(self.reader(body), self.SUBJECT)
+        with self.assertRaisesRegex(ValueError, "could not be run"):
+            provider.read_command(["no-such-program-on-this-machine"], self.SUBJECT)
+
+    def test_a_fact_that_is_not_text_is_refused_by_name(self) -> None:
+        rig = Rig()
+        with self.assertRaisesRegex(ValueError, "printable text for 'lines'"):
+            case.attest(case.empty(rig.plan), rig.anchor, "activate", "channel-reader", t(2),
+                        {"subject": {"channel": "release", "build": "b-204"}, "outcome": "once", "resource": None,
+                         "facts": {"lines": 3}, "outcome_at": t(2), "resource_at": None}, rig.observer_key)
 
 
 class QueueReimportTests(unittest.TestCase):

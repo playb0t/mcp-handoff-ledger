@@ -53,16 +53,21 @@ def parser() -> argparse.ArgumentParser:
     serve.add_argument("bundle", type=Path)
     serve.add_argument("--anchor", required=True)
     serve.add_argument("--snapshot")
-    provider = commands.add_parser("provider", help="serve one pinned Git or SQLite effect over MCP stdio")
+    provider = commands.add_parser("provider", help="serve one pinned effect over MCP stdio: Git, SQLite, or a "
+                                                    "reader command of your own")
     provider.add_argument("bundle", type=Path)
     provider.add_argument("--anchor", required=True)
     provider.add_argument("--effect", required=True)
-    provider.add_argument("--kind", choices=("sqlite", "git"), required=True)
-    provider.add_argument("--source", type=Path, required=True)
+    provider.add_argument("--kind", choices=("sqlite", "git", "command"), required=True)
+    provider.add_argument("--source", type=Path, help="the observed database or repository; optional with "
+                                                       "--kind command, where it only guards the state file")
+    provider.add_argument("--observer", help="with --kind command: the observer name in your plan's profile")
     provider.add_argument("--key", type=Path, required=True)
     provider.add_argument("--history", action="store_true", help="consult the trusted local Git reflog")
     provider.add_argument("--state", type=Path, help="file where this observer keeps its tape number and head; "
                                                       "must live outside the observed source")
+    provider.epilog = ("With --kind command, end the line with: -- PROGRAM ARG ... The program gets the effect's "
+                       "subject as JSON on standard input and prints one observation as JSON.")
     collect = commands.add_parser("collect", help="obtain a fresh signed receipt through MCP stdio")
     collect.add_argument("--bundle", type=Path, required=True)
     collect.add_argument("--anchor", required=True)
@@ -95,7 +100,12 @@ def summary(report: case.Doc) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = parser().parse_args(argv)
+    line = sys.argv[1:] if argv is None else list(argv)
+    reader: list[str] = []
+    if line[:1] == ["provider"] and "--" in line:  # the reader command of --kind command follows the separator
+        cut = line.index("--")
+        line, reader = line[:cut], line[cut + 1:]
+    args = parser().parse_args(line)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="backslashreplace")
@@ -126,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "provider":
             from .provider import serve as serve_provider
             serve_provider(args.bundle, args.anchor, args.effect, args.kind, args.source, args.key, args.history,
-                           args.state)
+                           args.state, args.observer, reader)
             return 0
         if args.command == "review":
             report = case.assess(read(args.bundle), args.anchor, args.at or case.now(), args.snapshot)
