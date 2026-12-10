@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Authorized observers can report an incomplete history interval in a signed observation. An unresolved gap keeps the case open while preserving confirmed effects. Review shows the gap in CLI, JSON and the HTML queue. A later check of the same interval by the same observer can resolve it.
+- A state requirement now cites the resource observations and timestamp that determined its outcome.
+- The offline history coverage example shows a confirmed write alongside uncertain coverage after a handoff.
+
+Existing case files and signatures remain readable. A 0.4.1 reader rejects new observations that carry history coverage. Update the reader before sending those observations.
+
 ## 0.4.1
 
 - `provider --kind command` serves a source of your own: `-- PROGRAM ARG ...` names a reader that gets the effect's subject as JSON on standard input and prints one observation as JSON. With `--state` its receipts are numbered, so any source reaches the numbered tape from the command line. `--observer` names the observer in the plan's profile.
