@@ -201,16 +201,28 @@ def empty(plan: Doc) -> Doc:
     return {"format": FORMAT, "plan": plan, "receipts": []}
 
 
+def check_history_coverage(coverage: Doc, available: datetime) -> None:
+    fields(coverage, "from_at through_at checked_at status reason")
+    start = instant(coverage["from_at"])
+    end = instant(coverage["through_at"])
+    checked = instant(coverage["checked_at"])
+    require(start <= end <= checked <= available, "invalid history coverage time")
+    status = coverage["status"]
+    require(isinstance(status, str) and status in {"complete", "incomplete"}, "invalid history coverage status")
+    label(coverage["reason"])
+
+
 def validate_body(body: Doc, plan: Doc, anchor: str, effects: dict[str, Doc]) -> str:
+    optional = " history_coverage" if isinstance(body, dict) and "history_coverage" in body else ""
     if isinstance(body, dict) and body.get("type") == CHAINED:
-        fields(body, "type plan effect subject observer at outcome_at resource_at outcome resource facts seq prev challenge run")
+        fields(body, "type plan effect subject observer at outcome_at resource_at outcome resource facts seq prev challenge run" + optional)
         name(body["run"])
         require(type(body["seq"]) is int and 1 <= body["seq"] <= 10_000_000, "invalid sequence number")
         require(body["prev"] is None or is_digest(body["prev"]), "invalid previous-receipt digest")
         require(body["challenge"] is None or is_challenge(body["challenge"]), "invalid challenge")
         require("rules" in plan, "a numbered receipt needs a plan that carries the current rules")
     else:
-        fields(body, "type plan effect subject observer at outcome_at resource_at outcome resource facts")
+        fields(body, "type plan effect subject observer at outcome_at resource_at outcome resource facts" + optional)
     require(body["type"] in {SIGNED, CHAINED} and body["plan"] == anchor, "receipt belongs to another plan or format")
     eid = name(body["effect"])
     effect = effects.get(eid)
@@ -220,6 +232,10 @@ def validate_body(body: Doc, plan: Doc, anchor: str, effects: dict[str, Doc]) ->
     require(observer in profile["observers"], "observer outside profile")
     available = instant(body["at"])
     require(instant(body["outcome_at"]) <= available, "outcome observation follows receipt")
+    if optional:
+        require("rules" in plan and profile.get("witness") in {"actor", "independent"},
+                "history coverage needs a current plan and an actor or independent witness")
+        check_history_coverage(body["history_coverage"], available)
     require(name(body["outcome"]) in profile["outcomes"], "unknown native outcome")
     resources = profile["resources"]
     if resources is None:
@@ -292,7 +308,8 @@ def attest(bundle: Doc, anchor: str, effect: str, observer: str, at: str, observ
            key: Ed25519PrivateKey, chain: Doc | None = None) -> Doc:
     """Add one signed observation. With `chain` (seq, prev, challenge) the receipt is a numbered link."""
     validate(bundle, anchor)
-    fields(observation, "subject outcome resource facts outcome_at resource_at")
+    optional = " history_coverage" if isinstance(observation, dict) and "history_coverage" in observation else ""
+    fields(observation, "subject outcome resource facts outcome_at resource_at" + optional)
     body = {**observation, "type": SIGNED, "plan": anchor, "effect": effect, "observer": observer, "at": at}
     if chain is not None:
         fields(chain, "seq prev challenge run")
@@ -483,6 +500,24 @@ def merge(bundles: list[Doc], anchor: str) -> Doc:
     return result
 
 
+def active_history_gaps(bodies: list[Doc]) -> list[Doc]:
+    by_window: dict[tuple[str, datetime, datetime], list[Doc]] = defaultdict(list)
+    for body in bodies:
+        coverage = body.get("history_coverage")
+        if coverage is not None:
+            scope = (body["observer"], instant(coverage["from_at"]), instant(coverage["through_at"]))
+            by_window[scope].append(body)
+    gaps = []
+    for _, reports in sorted(by_window.items()):
+        latest = max(instant(b["history_coverage"]["checked_at"]) for b in reports)
+        for body in sorted(reports, key=digest):
+            coverage = body["history_coverage"]
+            if instant(coverage["checked_at"]) == latest and coverage["status"] == "incomplete":
+                gaps.append({**coverage, "effect": body["effect"], "observer": body["observer"],
+                             "evidence": digest(body)})
+    return gaps
+
+
 def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Doc:
     validate(bundle, anchor, snapshot)
     cutoff = instant(at)
@@ -493,9 +528,11 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
         if instant(body["at"]) <= cutoff:
             observations[body["effect"]].append(body)
     rows = []
+    history_gaps = []
     for effect in plan["effects"]:
         profile = plan["profiles"][effect["profile"]]
         bodies = observations[effect["id"]]
+        history_gaps.extend(active_history_gaps(bodies))
         latest_time = max((instant(b["outcome_at"]) for b in bodies), default=None)
         latest = [b for b in bodies if instant(b["outcome_at"]) == latest_time]
         mapped = {profile["outcomes"][b["outcome"]] for b in bodies}
@@ -559,12 +596,17 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
     marks = tape(bundle, at)
     if any(r["outcome"] in {"conflict", "repeated", "ruled_out"} or r["resource"] == "conflict" for r in rows) or marks:
         status = "needs_review"
+    elif history_gaps:
+        status = "open"
     elif all(r["outcome"] == "confirmed" for r in rows):
         status = "effects_confirmed"
     elif all(r["outcome"] in {"confirmed", "acknowledged"} for r in rows):
         status = "acknowledged_only"
     else:
         status = "open"
-    return {"case": plan["id"], "title": plan["title"], "steward": plan["steward"], "as_of": at,
-            "status": status, "effects": rows, "blind": blind(plan), "tape": marks, "receipt_form": receipt_form(bundle), "snapshot": digest(bundle),
-            "snapshot_pinned": snapshot is not None}
+    report = {"case": plan["id"], "title": plan["title"], "steward": plan["steward"], "as_of": at,
+              "status": status, "effects": rows, "blind": blind(plan), "tape": marks, "receipt_form": receipt_form(bundle), "snapshot": digest(bundle),
+              "snapshot_pinned": snapshot is not None}
+    if history_gaps:
+        report["history_gaps"] = history_gaps
+    return report

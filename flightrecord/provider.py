@@ -79,7 +79,7 @@ def read_command(reader: list[str], subject: case.Doc) -> case.Doc:
     """Run the operator's own reader and take its one observation.
 
     The reader gets the effect's subject as JSON on standard input and prints one JSON object: `outcome` (a
-    native code of the profile) and optionally `facts`, `resource`, `outcome_at`, `resource_at`. The subject is
+    native code of the profile) and optionally `facts`, `resource`, `outcome_at`, `resource_at` and `history_coverage`. The subject is
     filled in from the plan, a missing time is the moment the reader returned. A reader that fails, takes longer
     than READER_SECONDS or prints anything else is an error, never a negative reading.
     """
@@ -94,13 +94,16 @@ def read_command(reader: list[str], subject: case.Doc) -> case.Doc:
     except json.JSONDecodeError as exc:
         raise ValueError("the reader command did not print one JSON object") from exc
     case.require(isinstance(printed, dict) and "outcome" in printed
-                 and set(printed) <= {"outcome", "facts", "resource", "outcome_at", "resource_at"},
-                 "the reader command prints outcome and, optionally, facts, resource, outcome_at, resource_at")
+                 and set(printed) <= {"outcome", "facts", "resource", "outcome_at", "resource_at", "history_coverage"},
+                 "the reader command prints outcome and, optionally, facts, resource, outcome_at, resource_at, history_coverage")
     returned = case.now()
     resource = printed.get("resource")
-    return {"subject": subject, "outcome": printed["outcome"], "facts": printed.get("facts", {}),
-            "outcome_at": printed.get("outcome_at", returned), "resource": resource,
-            "resource_at": printed.get("resource_at", None if resource is None else returned)}
+    observation = {"subject": subject, "outcome": printed["outcome"], "facts": printed.get("facts", {}),
+                   "outcome_at": printed.get("outcome_at", returned), "resource": resource,
+                   "resource_at": printed.get("resource_at", None if resource is None else returned)}
+    if "history_coverage" in printed:
+        observation["history_coverage"] = printed["history_coverage"]
+    return observation
 
 
 def prepare(bundle_path: Path, anchor: str, effect_id: str, kind: str, source: Path | None, key_path: Path,

@@ -24,3 +24,13 @@ For one provider with a reliable history, the native SDK and its operator consol
 The local product has a recorder, an offline reader, a custody queue and Git and SQLite observation profiles. Reading those sources via MCP exercises real subprocess transport with local data. An independently maintained provider, an authenticated remote custody workflow and a hardware pilot each need separate evidence. A useful field comparison would measure the time to a justified decision, manual lookups, duplicate actions and incorrectly closed incidents. Repeated use by the team would be a stronger signal of demand than a successful demo.
 
 The [catalogue](catalog.md) covers the packaging and user-facing tasks of 300 infrastructure repositories. Its [method](method.md) explains what was measured.
+
+## History coverage during a handoff
+
+The [offline two-condition example](../../examples/history_coverage.py) records the archive write as an occurrence and history coverage as a separate review-time state. A later unknown read leaves the case open and preserves the recorded write. Run it with `python -B examples/history_coverage.py`.
+
+An actor or independent observer named in a `rules-2` plan may also give an effect a signed `history_coverage` observation. Supply `from_at` and `through_at` for the external history interval, `checked_at` for the time it was checked, a `complete` or `incomplete` status and a reason. The interval ends on or before the check, and the check occurs on or before receipt availability. The plan and its anchor remain the same.
+
+An unresolved gap is visible in review and the queue. It prevents complete review while preserving the occurrence result. A strictly later complete observation from the same authorized observer for the same effect and exact interval resolves it. An incomplete report at the same check time keeps the gap open. The numbered receipt tape continues to describe custody of receipts. Completeness of an external history is an assertion by the signed observer.
+
+Both observation forms can carry the extension on current plans. The command reader and `attest` accept it. Older receipts and arbitrary signed `facts` retain their existing interpretation. Readers without this extension reject an enriched receipt at validation.

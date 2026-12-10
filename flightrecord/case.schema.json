@@ -343,6 +343,9 @@
           },
           "minProperties": 0,
           "maxProperties": 64
+        },
+        "history_coverage": {
+          "$ref": "#/$defs/history_coverage"
         }
       },
       "required": [
@@ -470,6 +473,9 @@
         },
         "run": {
           "$ref": "#/$defs/id"
+        },
+        "history_coverage": {
+          "$ref": "#/$defs/history_coverage"
         }
       },
       "required": [
@@ -615,6 +621,38 @@
         }
       },
       "description": "The collector's signed note of one request: what it asked, the head it held, what came back and when."
+    },
+    "history_coverage": {
+      "type": "object",
+      "properties": {
+        "from_at": {
+          "$ref": "#/$defs/utc"
+        },
+        "through_at": {
+          "$ref": "#/$defs/utc"
+        },
+        "checked_at": {
+          "$ref": "#/$defs/utc"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "incomplete"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/label"
+        }
+      },
+      "required": [
+        "from_at",
+        "through_at",
+        "checked_at",
+        "status",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "description": "Coverage of one external history interval, as checked by the signed observer."
     }
   },
   "if": {
@@ -639,7 +677,12 @@
         "items": {
           "properties": {
             "body": {
-              "$ref": "#/$defs/observation"
+              "$ref": "#/$defs/observation",
+              "not": {
+                "required": [
+                  "history_coverage"
+                ]
+              }
             }
           }
         }

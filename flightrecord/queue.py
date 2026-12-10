@@ -112,8 +112,12 @@ def render(reports: list[case.Doc], at: str) -> bytes:
                        f"<td>{h(e['outcome_as_of'] or 'Unknown')}</td><td>{h(e.get('witness', 'undeclared'))}</td></tr>"
                        for e in r["effects"])
         offer = f" · Offered to {h(r['offer'])}" if r["offer"] else ""
+        gaps = "".join(f"<li>History gap for {h(g['effect'])} · {h(g['observer'])} · "
+                       f"{h(g['from_at'])} to {h(g['through_at'])} · {h(g['reason'])}</li>"
+                       for g in r.get("history_gaps", []))
+        warnings = f"<ul>{gaps}</ul>" if gaps else ""
         cards.append(f"<article><p>{h(r['case'])} · Revision {h(r['revision'])}</p><h2>{h(r['title'])}</h2>"
-                     f"<strong>{h(r['status'])}</strong><p>Owner: {h(r['owner'])}{offer}</p>"
+                     f"<strong>{h(r['status'])}</strong><p>Owner: {h(r['owner'])}{offer}</p>{warnings}"
                      f"<table><tr><th>Effect</th><th>Outcome</th><th>Resource</th><th>Outcome observed</th><th>Witness</th></tr>{rows}</table></article>")
     style = ("body{font:16px/1.5 Inter,system-ui,sans-serif;background:#f6f7f3;color:#19352e;"
              "max-width:65rem;margin:3rem auto;padding:0 1rem}article{background:white;border:1px solid #d5ded8;"

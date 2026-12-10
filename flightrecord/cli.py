@@ -95,6 +95,9 @@ def summary(report: case.Doc) -> str:
         for row in report["tape"]:
             lines.append(f"  tape  {row['observer']}  {row['kind']}: {row['detail']}")
         lines.append(f"Receipts: {report['receipt_form']}")
+    for gap in report.get("history_gaps", []):
+        lines.append(f"  history gap  {gap['effect']}  |  {gap['observer']}  |  "
+                     f"{gap['from_at']} to {gap['through_at']}  |  {gap['reason']}")
     lines.append(f"Snapshot: {report['snapshot']} (independent pin: {report['snapshot_pinned']})")
     return "\n".join(lines)
 
