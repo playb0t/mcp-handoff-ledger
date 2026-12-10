@@ -527,19 +527,25 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
                 current = {profile["resources"][b["resource"]] for b in current_sources}
                 resource = next(iter(current)) if len(current) == 1 else "conflict"
                 resource_reason = "inconsistent_observations" if resource == "conflict" else "profile_mapping"
-        if effect.get("requires") == "state":
+        requires_state = effect.get("requires") == "state"
+        if requires_state:
             # The requirement is a state at review time: the fresh resource reading decides it.
             outcome = {"matches": "confirmed", "different": "ruled_out", "conflict": "conflict"}.get(resource, "unknown")
         witness = profile.get("witness", "undeclared")
         if outcome == "confirmed" and witness == "caller" and "rules" in plan:
             # A reply is all this observer reads. It acknowledges; it does not show the record.
             outcome = "acknowledged"
-        if outcome == "repeated":
+        if requires_state:
+            supporting = current_sources
+            outcome_time = resource_time
+        elif outcome == "repeated":
             supporting = [b for b in bodies if profile["outcomes"][b["outcome"]] == "repeated"]
         else:
             supporting = [b for b in bodies if profile["outcomes"][b["outcome"]] in terminal] if terminal else latest
+        if not requires_state:
+            outcome_time = max((instant(b["outcome_at"]) for b in supporting), default=None)
         rows.append({"id": effect["id"], "title": effect["title"], "outcome": outcome, "resource": resource,
-                     "outcome_as_of": max((instant(b["outcome_at"]) for b in supporting), default=None),
+                     "outcome_as_of": outcome_time,
                      "resource_as_of": resource_time,
                      "resource_reason": resource_reason,
                      "witness": witness,

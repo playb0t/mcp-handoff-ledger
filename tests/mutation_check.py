@@ -59,6 +59,7 @@ MUTANTS: list[tuple[str, ...]] = [
     ("a reply confirms", 'if outcome == "confirmed" and witness == "caller" and "rules" in plan:', "if False:"),
     ("a state requirement ignores a different reading", '"different": "ruled_out", "conflict": "conflict"',
      '"different": "unknown", "conflict": "conflict"'),
+    ("state outcome cites occurrence time", "outcome_time = resource_time", "outcome_time = latest_time"),
     ("blind states are not computed", 'SIGHT = ("confirmed", "repeated", "ruled_out")', 'SIGHT = ("confirmed",)'),
     ("a new plan need not carry the rules", "require(\"rules\" in plan, 'a new plan carries", "require(True, 'a new plan carries"),
     ("a request note of another plan is accepted",
