@@ -181,9 +181,10 @@
         "requires": {
           "enum": [
             "occurrence",
-            "state"
+            "state",
+            "history-absence-v1"
           ],
-          "description": "occurrence (default): the effect happened at least once. state: the fresh resource reading decides the effect at review time."
+          "description": "occurrence (default): the effect happened at least once. state: the fresh resource reading decides the effect at review time. history-absence-v1: ruling out an event requires signed, request-bound window coverage."
         }
       },
       "required": [
@@ -192,7 +193,46 @@
         "profile",
         "subject"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "requires"
+            ],
+            "properties": {
+              "requires": {
+                "const": "history-absence-v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "type": "object",
+                "properties": {
+                  "request_binding": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  "start": {
+                    "$ref": "#/$defs/utc"
+                  },
+                  "end": {
+                    "$ref": "#/$defs/utc"
+                  }
+                },
+                "required": [
+                  "request_binding",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      ]
     },
     "plan": {
       "type": "object",
@@ -642,6 +682,29 @@
         },
         "reason": {
           "$ref": "#/$defs/label"
+        },
+        "intervals": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "$ref": "#/$defs/utc"
+              },
+              "end": {
+                "$ref": "#/$defs/utc"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "truncated": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -652,7 +715,15 @@
         "reason"
       ],
       "additionalProperties": false,
-      "description": "Coverage of one external history interval, as checked by the signed observer."
+      "description": "Coverage of one external history interval, as checked by the signed observer. Some requirements carry both intervals and truncated. The native verifier checks the effect, temporal union, and whether the outcome is admissible for its exact subject.",
+      "dependentRequired": {
+        "truncated": [
+          "intervals"
+        ],
+        "intervals": [
+          "truncated"
+        ]
+      }
     }
   },
   "if": {

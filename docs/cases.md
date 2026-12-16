@@ -115,6 +115,14 @@ An observer can only report the outcome classes its profile maps a native code t
 
 For the caller-only plan above this line names, in advance, the outcome the first bridge then produced. The JSON report carries the same list under `blind`. The list is about the profile's own vocabulary: it says what this file is unable to tell you, and it does not count the states of the real system. For a state requirement it names the resource readings the profile cannot give, as `resource:different`.
 
+## A requirement to rule out an occurrence over history
+
+Use `"requires": "history-absence-v1"` when absence is a conclusion about an entire requested window. Its subject carries `request_binding` (a SHA-256 digest of the canonical request identity) and UTC `start` and `end` for the half-open window. Only an actor or independent witness is accepted.
+
+For this requirement the signed `history_coverage` includes `intervals` and `truncated`. An observation mapped to `ruled_out` requires complete, untruncated coverage whose intervals jointly cover exactly the subject window. Each interval must lie inside that window. A partial read can make a positive observation or report uncertainty.
+
+JSON review exposes the verified `history_absence_subject` and the `coverage_allowed_outcomes` for this requirement. If newer coverage withdraws the allowance, the current negative outcome becomes `unknown` and the signed earlier receipt remains in the case. For a current `ruled_out`, `history_absence_response_digests` lists the SHA-256 claims from the latest supporting negative observations that supplied a `response_sha256` fact. Compare those claims with independently retained response evidence before relying on the absence for an action. A consumer authorizing an action on absence should verify its own plan and snapshot pins, match that subject, and require both `outcome: ruled_out` and `ruled_out` in the coverage allowance. Coverage is a signed source assertion checked by the verifier. The verifier cannot establish that an untrusted source produced complete results. Earlier requirements and signed receipts retain their existing interpretation.
+
 ## A requirement that is a state
 
 Some commitments are about how things stand when the case is reviewed. "The revoked grant opens nothing" is one. Declare such an effect with `"requires": "state"` on a profile that has a resource mapping. Its outcome then follows the fresh resource reading: `matches` gives `confirmed`, `different` gives `ruled_out`, two fresh readings that disagree give `conflict`, and a missing or expired reading gives `unknown`.

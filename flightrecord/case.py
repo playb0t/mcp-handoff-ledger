@@ -20,7 +20,8 @@ REQUEST = "flight-record/request-1"
 OPS = {"confirmed", "pending", "repeated", "ruled_out", "unknown"}
 WITNESS = {"actor", "caller", "independent"}
 RESOURCES = {"matches", "different", "unknown"}
-REQUIRES = {"occurrence", "state"}
+HISTORY_ABSENCE = "history-absence-v1"
+REQUIRES = {"occurrence", "state", HISTORY_ABSENCE}
 RULES = "flight-record/rules-2"  # a plan that carries this is read with witness sight and the numbered tape
 SKEW = timedelta(seconds=5)  # allowance for two clocks on two machines
 SIGHT = ("confirmed", "repeated", "ruled_out")
@@ -139,6 +140,13 @@ def check_plan(plan: Doc) -> dict[str, Doc]:
                 "a state requirement needs a profile with a resource dimension")
         text_map(effect["subject"])
         require(bool(effect["subject"]), "effect needs a scoped subject")
+        if effect.get("requires") == HISTORY_ABSENCE:
+            subject = effect["subject"]
+            fields(subject, "request_binding start end")
+            require(is_digest(subject["request_binding"]) and instant(subject["start"]) < instant(subject["end"]),
+                    "invalid history-absence subject")
+            require(profiles[effect["profile"]].get("witness") in {"actor", "independent"},
+                    "history absence needs a witness capable of observing history")
         indexed[eid] = effect
     return indexed
 
@@ -201,8 +209,8 @@ def empty(plan: Doc) -> Doc:
     return {"format": FORMAT, "plan": plan, "receipts": []}
 
 
-def check_history_coverage(coverage: Doc, available: datetime) -> None:
-    fields(coverage, "from_at through_at checked_at status reason")
+def check_history_coverage(coverage: Doc, available: datetime, *, history_absence: bool = False) -> None:
+    fields(coverage, "from_at through_at checked_at status reason" + (" intervals truncated" if history_absence else ""))
     start = instant(coverage["from_at"])
     end = instant(coverage["through_at"])
     checked = instant(coverage["checked_at"])
@@ -210,6 +218,28 @@ def check_history_coverage(coverage: Doc, available: datetime) -> None:
     status = coverage["status"]
     require(isinstance(status, str) and status in {"complete", "incomplete"}, "invalid history coverage status")
     label(coverage["reason"])
+    if history_absence:
+        intervals = coverage["intervals"]
+        require(isinstance(intervals, list) and len(intervals) <= 128 and type(coverage["truncated"]) is bool,
+                "invalid history proof")
+        for interval in intervals:
+            fields(interval, "start end")
+            require(start <= instant(interval["start"]) < instant(interval["end"]) <= end,
+                    "history proof interval outside its window")
+
+
+def proves_history_absence(coverage: Doc | None, subject: Doc) -> bool:
+    if coverage is None or coverage["status"] != "complete" or coverage["truncated"]:
+        return False
+    start, end = instant(subject["start"]), instant(subject["end"])
+    if instant(coverage["from_at"]) != start or instant(coverage["through_at"]) != end:
+        return False
+    cursor = start
+    for left, right in sorted((instant(item["start"]), instant(item["end"])) for item in coverage["intervals"]):
+        if left > cursor:
+            break
+        cursor = max(cursor, right)
+    return cursor == end
 
 
 def validate_body(body: Doc, plan: Doc, anchor: str, effects: dict[str, Doc]) -> str:
@@ -235,8 +265,12 @@ def validate_body(body: Doc, plan: Doc, anchor: str, effects: dict[str, Doc]) ->
     if optional:
         require("rules" in plan and profile.get("witness") in {"actor", "independent"},
                 "history coverage needs a current plan and an actor or independent witness")
-        check_history_coverage(body["history_coverage"], available)
+        check_history_coverage(body["history_coverage"], available,
+                               history_absence=effect.get("requires") == HISTORY_ABSENCE)
     require(name(body["outcome"]) in profile["outcomes"], "unknown native outcome")
+    if effect.get("requires") == HISTORY_ABSENCE and profile["outcomes"][body["outcome"]] == "ruled_out":
+        require(proves_history_absence(body.get("history_coverage"), effect["subject"]),
+                "history absence needs complete coverage of the bound window")
     resources = profile["resources"]
     if resources is None:
         require(body["resource"] is None and body["resource_at"] is None, "resource is inapplicable to this profile")
@@ -572,9 +606,25 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
         if outcome == "confirmed" and witness == "caller" and "rules" in plan:
             # A reply is all this observer reads. It acknowledges; it does not show the record.
             outcome = "acknowledged"
+        requires_history = effect.get("requires") == HISTORY_ABSENCE
+        latest_history: list[Doc] = []
+        can_rule_out = False
+        if requires_history:
+            records = [body for body in bodies if "history_coverage" in body]
+            last = max((instant(body["history_coverage"]["checked_at"]) for body in records), default=None)
+            latest_history = [body for body in records if instant(body["history_coverage"]["checked_at"]) == last]
+            can_rule_out = bool(latest_history) and all(
+                proves_history_absence(body["history_coverage"], effect["subject"]) for body in latest_history
+            )
+        absence_withdrawn = requires_history and outcome == "ruled_out" and not can_rule_out
+        if absence_withdrawn:
+            outcome = "unknown"
+
         if requires_state:
             supporting = current_sources
             outcome_time = resource_time
+        elif absence_withdrawn:
+            supporting = latest_history
         elif outcome == "repeated":
             supporting = [b for b in bodies if profile["outcomes"][b["outcome"]] == "repeated"]
         else:
@@ -589,6 +639,17 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
                      "resource_evidence": sorted(digest(b) for b in current_sources),
                      "outcome_evidence": sorted(digest(b) for b in supporting),
                      "evidence": sorted(digest(b) for b in bodies)})
+        if requires_history:
+            rows[-1]["history_absence_subject"] = dict(effect["subject"])
+            rows[-1]["coverage_allowed_outcomes"] = ["unknown", "confirmed"] + (["ruled_out"] if can_rule_out else [])
+            # A caller can reconcile these signed claims with an independently retained response.
+            hashes = (
+                body["facts"].get("response_sha256", "") for body in latest_history
+                if outcome == "ruled_out" and profile["outcomes"][body["outcome"]] == "ruled_out"
+            )
+            rows[-1]["history_absence_response_digests"] = sorted({
+                value for value in hashes if re.fullmatch(r"[0-9a-f]{64}", value)
+            })
         for field in ("outcome_as_of", "resource_as_of"):
             timestamp = rows[-1][field]
             if timestamp is not None:
