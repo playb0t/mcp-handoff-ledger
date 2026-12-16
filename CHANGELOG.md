@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+- An effect can opt in to `history-absence-v1` with a request digest and an exact UTC window. Ruling out an occurrence requires signed, continuous coverage of that window with no truncation. Non-positive observations must report their coverage.
+- A later coverage gap changes a current `ruled_out` outcome to `unknown` when the latest coverage is no longer enough. The earlier signed receipt stays in the case.
+- JSON review exposes the verified subject, whether the latest coverage admits absence (`coverage_admits_absence`), and supporting signed response digests when available. A consumer can compare those digests with independently captured responses.
+
+Coverage is what the source reported when it was read. An entry that the source had not yet made visible, or that arrived later, is outside it.
+
+Existing case files and signatures remain readable. A 0.5.0 reader rejects a plan that uses `history-absence-v1`. Update readers before sharing cases that use the new requirement.
+
 ## 0.5.0
 
 - Authorized observers can report an incomplete history interval in a signed observation. An unresolved gap keeps the case open while preserving confirmed effects. Review shows the gap in CLI, JSON and the HTML queue. A later check of the same interval by the same observer can resolve it.
