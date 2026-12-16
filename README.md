@@ -71,6 +71,7 @@ python examples/revoked_access.py   # "revoked" answered while the grant still o
 
 - To connect a source, start with the [profile and signing example](docs/cases.md#integrate-a-source) and the [connection worksheet](docs/cases.md#connection-worksheet). The [MCP guide](docs/cases.md#real-transports-and-reproducible-measurement) covers the stdio provider.
 - To number receipts and note requests, see [the numbered tape](docs/cases.md#the-numbered-tape).
+- To rule out an event over a time window, see [the history absence requirement](docs/cases.md#a-requirement-to-rule-out-an-occurrence-over-history).
 - To take over a case, follow the [shift queue walkthrough](docs/cases.md#give-the-next-shift-the-case). For CI, see the [exit codes](docs/cases.md#first-use).
 - For a file reader, use the [case schema](flightrecord/case.schema.json) and [verification rules](docs/cases.md#decision-and-interchange-rules). For an older journal, use the [v0.1 quickstart](docs/quickstart.md) or [import it](docs/cases.md#read-a-v01-recording).
 - To reproduce the recorder measurements, see the [13 cases](docs/acceptance.md). The [design notes](docs/product/design.md) explain the scope of the experiment.

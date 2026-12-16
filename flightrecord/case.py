@@ -645,7 +645,7 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
                      "evidence": sorted(digest(b) for b in bodies)})
         if requires_history:
             rows[-1]["history_absence_subject"] = dict(effect["subject"])
-            rows[-1]["coverage_allowed_outcomes"] = ["unknown", "confirmed"] + (["ruled_out"] if can_rule_out else [])
+            rows[-1]["coverage_admits_absence"] = can_rule_out
             # A caller can reconcile these signed claims with an independently retained response.
             hashes = (
                 body["facts"].get("response_sha256", "") for body in latest_history

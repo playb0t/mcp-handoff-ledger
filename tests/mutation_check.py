@@ -138,6 +138,19 @@ MUTANTS: list[tuple[str, ...]] = [
     ("the error for a value that is not text names no field",
      "f\"expected nonempty printable text for '{key}': values in a subject, in facts and in a mapping \"",
      '"expected nonempty printable text; "'),
+    ("truncated coverage counts as proof", 'coverage["status"] != "complete" or coverage["truncated"]', 'coverage["status"] != "complete"'),
+    ("incomplete status counts as proof", 'coverage["status"] != "complete" or coverage["truncated"]', 'coverage["truncated"]'),
+    ("a shifted window counts as proof", 'if instant(coverage["from_at"]) != start or instant(coverage["through_at"]) != end:', "if False:"),
+    ("a hole between intervals is ignored", "        if left > cursor:\n            break\n", ""),
+    ("absence without proof is accepted", 'require(proves_history_absence(body.get("history_coverage"), effect["subject"]),', "require(True,"),
+    ("a non-positive result may omit coverage", 'require(optional, "history coverage required for a non-positive observation")', "pass"),
+    ("a later gap is ignored", 'outcome == "ruled_out" and not can_rule_out', "False"),
+    ("any coverage sets the flag", 'rows[-1]["coverage_admits_absence"] = can_rule_out', 'rows[-1]["coverage_admits_absence"] = bool(latest_history)'),
+    ("the flag follows the outcome", 'rows[-1]["coverage_admits_absence"] = can_rule_out', 'rows[-1]["coverage_admits_absence"] = outcome == "ruled_out"'),
+    ("a caller may witness absence", 'require(profiles[effect["profile"]].get("witness") in {"actor", "independent"},\n                    "history absence needs', 'require(True,\n                    "history absence needs'),
+    ("the subject window may be reversed", 'instant(subject["start"]) < instant(subject["end"]),', "True,"),
+    ("one good reader hides another's gap", "can_rule_out = bool(latest_history) and all(", "can_rule_out = bool(latest_history) and any("),
+    ("an interval may leave the window", 'require(start <= instant(interval["start"]) < instant(interval["end"]) <= end,', "require(True,"),
 ]
 
 
