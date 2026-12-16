@@ -122,6 +122,23 @@ class HistoryAbsenceTests(unittest.TestCase):
         self.assertIn(digest(first["receipts"][0]["body"]), current["evidence"])
         self.assertEqual(latest["receipts"][0], first["receipts"][0])
 
+    def test_unresolved_receipt_requires_coverage_even_after_proven_absence(self) -> None:
+        previous = self.sign("absent", self.coverage())
+        at = "2026-01-01T10:02:02Z"
+        observation = {
+            "subject": self.subject, "outcome": "unresolved", "outcome_at": at,
+            "resource": None, "resource_at": None, "facts": {},
+        }
+        with self.assertRaisesRegex(ValueError, "history coverage required for a non-positive observation"):
+            case.attest(previous, digest(self.plan), "error", "reader", at, observation, self.key)
+
+    def test_positive_occurrence_may_omit_coverage(self) -> None:
+        bundle = self.sign("seen")
+        report = case.assess(bundle, digest(self.plan), READ, digest(bundle))
+        effect, = report["effects"]
+        self.assertEqual(effect["outcome"], "confirmed")
+        self.assertNotIn("ruled_out", effect["coverage_allowed_outcomes"])
+
     def test_unknown_requirement_still_fails_closed(self) -> None:
         self.plan["effects"][0]["requires"] = "history-absence-future"
         with self.assertRaisesRegex(ValueError, "invalid effect requirement"):

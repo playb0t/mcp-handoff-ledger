@@ -268,9 +268,13 @@ def validate_body(body: Doc, plan: Doc, anchor: str, effects: dict[str, Doc]) ->
         check_history_coverage(body["history_coverage"], available,
                                history_absence=effect.get("requires") == HISTORY_ABSENCE)
     require(name(body["outcome"]) in profile["outcomes"], "unknown native outcome")
-    if effect.get("requires") == HISTORY_ABSENCE and profile["outcomes"][body["outcome"]] == "ruled_out":
-        require(proves_history_absence(body.get("history_coverage"), effect["subject"]),
-                "history absence needs complete coverage of the bound window")
+    if effect.get("requires") == HISTORY_ABSENCE:
+        outcome = profile["outcomes"][body["outcome"]]
+        if outcome == "ruled_out":
+            require(proves_history_absence(body.get("history_coverage"), effect["subject"]),
+                    "history absence needs complete coverage of the bound window")
+        elif outcome not in {"confirmed", "repeated"}:
+            require(optional, "history coverage required for a non-positive observation")
     resources = profile["resources"]
     if resources is None:
         require(body["resource"] is None and body["resource_at"] is None, "resource is inapplicable to this profile")
