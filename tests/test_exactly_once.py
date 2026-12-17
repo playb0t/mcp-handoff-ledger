@@ -56,6 +56,7 @@ class RepeatedOccurrenceTests(unittest.TestCase):
         pack, pin = self.bundle(self.plan(), ("twice", T0), ("never", T1))
         report = case.assess(pack, pin, T2)
         self.assertEqual((report["status"], report["effects"][0]["outcome"]), ("needs_review", "conflict"))
+        self.assertEqual(report["effects"][0]["outcome_evidence"], sorted(digest(r["body"]) for r in pack["receipts"]))
 
     def test_witness_class_is_declared_or_reported_as_undeclared(self) -> None:
         pack, pin = self.bundle(self.plan(witness="caller"), ("once", T0))

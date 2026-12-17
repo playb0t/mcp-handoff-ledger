@@ -5,6 +5,7 @@ import json
 import os
 import secrets
 import subprocess
+import sys
 from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
@@ -88,6 +89,8 @@ def read_command(reader: list[str], subject: case.Doc) -> case.Doc:
                              timeout=READER_SECONDS)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ValueError(f"the reader command could not be run to its end: {exc}") from exc
+    if run.stderr:  # for the person at this terminal; it does not go to the party that asked
+        print(run.stderr.rstrip(), file=sys.stderr, flush=True)
     case.require(run.returncode == 0, f"the reader command exited with {run.returncode}")
     try:
         printed = json.loads(run.stdout)

@@ -11,6 +11,13 @@ from . import case
 from .codec import digest
 
 
+def said(content: list) -> str:
+    """The provider's own words about its error, on one line and of bounded length."""
+    words = " ".join(" ".join(getattr(item, "text", "") for item in content).split())
+    words = "".join(ch for ch in words if ch.isprintable())
+    return f": {words[:500]}" if words else ""
+
+
 async def ask(command: list[str], arguments: Callable[[], case.Doc]) -> case.Doc:
     """Start the provider and call its one tool. `arguments` is evaluated just before the call."""
     try:
@@ -25,8 +32,8 @@ async def ask(command: list[str], arguments: Callable[[], case.Doc]) -> case.Doc
             methods = await client.list_tools()
             case.require(any(t.name == "observe_effect" for t in methods.tools), "provider has no observe_effect tool")
             response = await client.call_tool("observe_effect", arguments())
-            case.require(not response.isError and isinstance(response.structuredContent, dict),
-                         "provider returned an error or no structured receipt")
+            case.require(not response.isError, "provider returned an error" + said(response.content))
+            case.require(isinstance(response.structuredContent, dict), "provider returned no structured receipt")
             return response.structuredContent
 
 

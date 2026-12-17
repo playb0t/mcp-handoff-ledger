@@ -115,6 +115,8 @@ def render(reports: list[case.Doc], at: str) -> bytes:
         gaps = "".join(f"<li>History gap for {h(g['effect'])} · {h(g['observer'])} · "
                        f"{h(g['from_at'])} to {h(g['through_at'])} · {h(g['reason'])}</li>"
                        for g in r.get("history_gaps", []))
+        gaps += "".join(f"<li>Receipt for {h(row['effect'])} · {h(row['observer'])} · dated {h(row['at'])}, after this "
+                        "review, and left out of it</li>" for row in r.get("later_receipts", []))
         warnings = f"<ul>{gaps}</ul>" if gaps else ""
         cards.append(f"<article><p>{h(r['case'])} · Revision {h(r['revision'])}</p><h2>{h(r['title'])}</h2>"
                      f"<strong>{h(r['status'])}</strong><p>Owner: {h(r['owner'])}{offer}</p>{warnings}"

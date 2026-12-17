@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import sqlite3
 import sys
 from pathlib import Path
@@ -45,7 +46,10 @@ def parser() -> argparse.ArgumentParser:
     review.add_argument("bundle", type=Path)
     review.add_argument("--at", help="UTC cutoff (defaults to now)")
     review.add_argument("--json", action="store_true")
-    review.add_argument("--require-complete", action="store_true", help="return 3 for every status other than effects_confirmed")
+    gate = review.add_mutually_exclusive_group()
+    gate.add_argument("--require-complete", action="store_true", help="return 3 for every status other than effects_confirmed")
+    gate.add_argument("--require-ruled-out", metavar="EFFECT", help="return 3 unless this history-absence-v1 effect is "
+                                                                    "ruled out and nothing is left open; needs --snapshot")
     for cmd in (attach, join, review):
         cmd.add_argument("--anchor", required=True, help="plan digest received from the plan owner")
     review.add_argument("--snapshot", help="independently retained digest of the complete snapshot")
@@ -95,11 +99,22 @@ def summary(report: case.Doc) -> str:
         for row in report["tape"]:
             lines.append(f"  tape  {row['observer']}  {row['kind']}: {row['detail']}")
         lines.append(f"Receipts: {report['receipt_form']}")
+    for row in report.get("later_receipts", []):
+        lines.append(f"  later receipt  {row['effect']}  |  {row['observer']}  |  {row['at']}  |  "
+                     "dated after this review and left out of it")
     for gap in report.get("history_gaps", []):
         lines.append(f"  history gap  {gap['effect']}  |  {gap['observer']}  |  "
                      f"{gap['from_at']} to {gap['through_at']}  |  {gap['reason']}")
     lines.append(f"Snapshot: {report['snapshot']} (independent pin: {report['snapshot_pinned']})")
     return "\n".join(lines)
+
+
+def writable(path: Path) -> None:
+    """Refuse an output that cannot be written, before an observer signs a receipt that would then be lost."""
+    if os.path.lexists(path):
+        raise FileExistsError(f"refusing to overwrite existing file: {path}")
+    if not path.parent.is_dir():
+        raise FileNotFoundError(f"no such folder for the output: {path.parent}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -142,14 +157,22 @@ def main(argv: list[str] | None = None) -> int:
                            args.state, args.observer, reader)
             return 0
         if args.command == "review":
+            case.require(args.require_ruled_out is None or args.snapshot is not None,
+                         "--require-ruled-out needs --snapshot: without it a receipt could be cut out of the file unseen")
             report = case.assess(read(args.bundle), args.anchor, args.at or case.now(), args.snapshot)
             print(json.dumps(report, ensure_ascii=True) if args.json else summary(report))
+            if args.require_ruled_out is not None:
+                reasons = case.not_ruled_out(report, args.require_ruled_out)
+                if reasons:
+                    print(f"handoff-ledger: {args.require_ruled_out} is not ruled out: {'; '.join(reasons)}", file=sys.stderr)
+                return 3 if reasons else 0
             return 3 if args.require_complete and report["status"] != "effects_confirmed" else 0
         if args.command == "init":
             bundle = case.empty(case.declared(read(args.plan)))
         elif args.command == "collect":
             from .collect import collect, request
             command = args.server[1:] if args.server[:1] == ["--"] else args.server
+            writable(args.out)
             case.require((args.collector is None) == (args.collector_key is None),
                          "give --collector and --collector-key together")
             signer = None
@@ -180,7 +203,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError, RecursionError, ImportError, sqlite3.Error, ExceptionGroup) as exc:
         detail = str(exc)
         if isinstance(exc, ExceptionGroup):
-            detail = "provider failed: " + "; ".join(str(e) or type(e).__name__ for e in exc.exceptions)
+            from .collect import reasons
+            detail = "provider failed: " + reasons(exc)
         print(f"handoff-ledger: {detail}", file=sys.stderr)
         return 2 if isinstance(exc, (OSError, ImportError, sqlite3.Error)) else 1
 

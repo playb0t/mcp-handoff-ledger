@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.1
+
+- `review --require-ruled-out EFFECT` is a gate for an event that must not have happened. It returns 0 only when every observer who looked has ruled the effect out over the whole window and nothing is left open, and otherwise says why. The report names the others under `unsettled_observers`. `--require-complete` cannot serve here: it succeeds when the event did happen.
+- A receipt dated after the review was left out of the effects without a word. The text, the JSON report (`later_receipts`) and the queue page now name it. Outcomes and statuses are unchanged.
+- `collect` checks the output name before it asks the observer. A taken name used to cost a signed receipt and its number.
+- `collect` says why a reading failed. What the reader printed to standard error appears at the terminal and goes neither over MCP nor into the case.
+- In a `conflict`, `outcome_evidence` names the receipts of both sides, a `repeated` one included.
+- The documentation is rewritten as task pages, a reference and a page on where a verdict stops. The old addresses point to the new pages.
+- New example `examples/log_window.py`: two logs with the same first page, and what a case says after a short read and after a full one.
+
+Case files, signatures and digests are unchanged, and 0.6.0 reads every file that 0.6.1 writes.
+
 ## 0.6.0
 
 - An effect can opt in to `history-absence-v1` with a request digest and an exact UTC window. Ruling out an occurrence requires signed, continuous coverage of that window with no truncation. Non-positive observations must report their coverage.

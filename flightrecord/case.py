@@ -242,6 +242,25 @@ def proves_history_absence(coverage: Doc | None, subject: Doc) -> bool:
     return cursor == end
 
 
+def unsettled_observers(bodies: list[Doc], profile: Doc) -> list[str]:
+    """Observers of a history-absence effect whose own latest check does not rule the event out.
+
+    The word `complete` in a coverage settles nothing here. Only an outcome of `ruled_out` does, and a receipt with
+    that outcome is valid only with a coverage that proves it (`validate_body`).
+    """
+    checks: dict[str, list[Doc]] = defaultdict(list)
+    for body in bodies:
+        if "history_coverage" in body:
+            checks[body["observer"]].append(body)
+    open_for = []
+    for observer, own in sorted(checks.items()):
+        last = max(instant(body["history_coverage"]["checked_at"]) for body in own)
+        if not all(profile["outcomes"][body["outcome"]] == "ruled_out"
+                   for body in own if instant(body["history_coverage"]["checked_at"]) == last):
+            open_for.append(observer)
+    return open_for
+
+
 def validate_body(body: Doc, plan: Doc, anchor: str, effects: dict[str, Doc]) -> str:
     optional = " history_coverage" if isinstance(body, dict) and "history_coverage" in body else ""
     if isinstance(body, dict) and body.get("type") == CHAINED:
@@ -561,10 +580,14 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
     cutoff = instant(at)
     plan = bundle["plan"]
     observations: dict[str, list[Doc]] = defaultdict(list)
+    later = []
     for receipt in bundle["receipts"]:
         body = receipt["body"]
         if instant(body["at"]) <= cutoff:
             observations[body["effect"]].append(body)
+        else:
+            later.append({"effect": body["effect"], "observer": body["observer"], "at": body["at"],
+                          "evidence": digest(body)})
     rows = []
     history_gaps = []
     for effect in plan["effects"]:
@@ -631,6 +654,8 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
             supporting = latest_history
         elif outcome == "repeated":
             supporting = [b for b in bodies if profile["outcomes"][b["outcome"]] == "repeated"]
+        elif outcome == "conflict":
+            supporting = [b for b in bodies if profile["outcomes"][b["outcome"]] in {"confirmed", "repeated", "ruled_out"}]
         else:
             supporting = [b for b in bodies if profile["outcomes"][b["outcome"]] in terminal] if terminal else latest
         if not requires_state:
@@ -646,6 +671,7 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
         if requires_history:
             rows[-1]["history_absence_subject"] = dict(effect["subject"])
             rows[-1]["coverage_admits_absence"] = can_rule_out
+            rows[-1]["unsettled_observers"] = unsettled_observers(bodies, profile)
             # A caller can reconcile these signed claims with an independently retained response.
             hashes = (
                 body["facts"].get("response_sha256", "") for body in latest_history
@@ -674,4 +700,28 @@ def assess(bundle: Doc, anchor: str, at: str, snapshot: str | None = None) -> Do
               "snapshot_pinned": snapshot is not None}
     if history_gaps:
         report["history_gaps"] = history_gaps
+    if later:
+        report["later_receipts"] = sorted(later, key=lambda row: (instant(row["at"]), row["evidence"]))
     return report
+
+
+def not_ruled_out(report: Doc, effect_id: str) -> list[str]:
+    """Why a report does not rule the event of one effect out. An empty list means that it does.
+
+    The status cannot say this: an event that happened reads `effects_confirmed`, a proven absence `needs_review`.
+    """
+    row = next((row for row in report["effects"] if row["id"] == effect_id), None)
+    require(row is not None, "effect outside plan")
+    require("coverage_admits_absence" in row, f"only an effect with {HISTORY_ABSENCE} can be ruled out over a window")
+    reasons = []
+    if row["outcome"] != "ruled_out":
+        reasons.append(f"the outcome is {row['outcome']}")
+    elif row["unsettled_observers"]:
+        reasons.append("the latest check does not rule it out for " + ", ".join(row["unsettled_observers"]))
+    if any(gap["effect"] == effect_id for gap in report.get("history_gaps", [])):
+        reasons.append("an observer left a history gap")
+    if report["tape"]:
+        reasons.append("the receipts carry a mark")
+    if any(receipt["effect"] == effect_id for receipt in report.get("later_receipts", [])):
+        reasons.append("a receipt is dated after this review")
+    return reasons
