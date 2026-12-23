@@ -7,12 +7,12 @@ You will read two bundled cases, then check one the way a recipient does, then d
 You need Python 3.11 or later.
 
 ```sh
-python -m pip install https://github.com/playb0t/mcp-handoff-ledger/releases/download/v0.6.1/mcp_handoff_ledger-0.6.1-py3-none-any.whl
+python -m pip install https://github.com/playb0t/mcp-handoff-ledger/releases/download/v0.7.0/mcp_handoff_ledger-0.7.0-py3-none-any.whl
 handoff-ledger --version
 ```
 
 ```text
-0.6.1
+0.7.0
 ```
 
 The package is not on PyPI. From a checkout, `python -m pip install .` does the same.

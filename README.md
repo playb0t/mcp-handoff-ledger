@@ -39,7 +39,7 @@ A case also says what it cannot tell you, before anything has run. The party tha
 You need Python 3.11 or later. Install the release from this repository; the package is not on PyPI.
 
 ```sh
-python -m pip install https://github.com/playb0t/mcp-handoff-ledger/releases/download/v0.6.1/mcp_handoff_ledger-0.6.1-py3-none-any.whl
+python -m pip install https://github.com/playb0t/mcp-handoff-ledger/releases/download/v0.7.0/mcp_handoff_ledger-0.7.0-py3-none-any.whl
 handoff-ledger example before
 handoff-ledger example after
 ```
@@ -63,6 +63,10 @@ The two bundled cases are one release, cut off at two moments. A worker register
 3. **Review.** `handoff-ledger review` checks the signatures against the plan and works out an outcome for every effect. It needs no network and no access to the sources.
 
 Readers for Git and SQLite come with the package. Any program that prints one JSON object can read a source of your own. Observers are asked over MCP (Model Context Protocol), and a finished case can be served to an MCP client read-only.
+
+## Decision Reconciliation v0.1 (experimental)
+
+[Reconcile decisions](docs/decision/README.md) checks a separate, normalized decision document against recorded effects. The tutorial shows why two orders can each be uncertain while a discrepancy is already certain overall. Use `reconcile` to check those decisions. The existing `review` command keeps its original meaning.
 
 ## What it does not do
 

@@ -1,0 +1,7 @@
+include CHANGELOG.md CONTRIBUTING.md SECURITY.md
+graft docs
+graft examples
+graft recorder-v0.1
+graft spec
+graft tests
+graft assets

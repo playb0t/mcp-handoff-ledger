@@ -1,13 +1,13 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-handoff-ledger"
-version = "0.6.1"
+version = "0.7.0"
 description = "MCP Handoff Ledger: a case file for one agent operation, with signed observations and an offline check"
 readme = "README.md"
-license = {text = "Apache-2.0"}
+license = "Apache-2.0"
 requires-python = ">=3.11"
 dependencies = ["cryptography>=41.0.0"]
 
@@ -19,7 +19,8 @@ test = ["jsonschema>=4.26"]
 handoff-ledger = "flightrecord.cli:main"
 
 [tool.setuptools]
-packages = ["flightrecord"]
+packages = ["flightrecord", "flightrecord.samples"]
 
 [tool.setuptools.package-data]
-flightrecord = ["case.schema.json", "samples/*.json"]
+flightrecord = ["case.schema.json"]
+"flightrecord.samples" = ["*.json"]

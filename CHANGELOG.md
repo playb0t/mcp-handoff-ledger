@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- **Decision Reconciliation v0.1 (experimental)** adds the optional `handoff-ledger reconcile` command and Python APIs. Evaluate trusted normalized inputs with `--core` or check a signed packet against independent pins and keys with `--trust`.
+- The result distinguishes `conforms`, `discrepancy` and `unknown` for each decision and for the group. Use `--require-conforms` in automation.
+- Existing `review` reports, case files and receipt formats are unchanged. The new profile has a separate input format and adds no runtime dependency.
+
 ## 0.6.1
 
 - `review --require-ruled-out EFFECT` is a gate for an event that must not have happened. It returns 0 only when every observer who looked has ruled the effect out over the whole window and nothing is left open, and otherwise says why. The report names the others under `unsettled_observers`. `--require-complete` cannot serve here: it succeeds when the event did happen.

@@ -1,0 +1,417 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/input"
+    },
+    {
+      "$ref": "#/$defs/packet"
+    },
+    {
+      "$ref": "#/$defs/trust"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$"
+    },
+    "time": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
+    },
+    "hash": {
+      "type": "string",
+      "minLength": 71,
+      "maxLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "decision": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "low": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "high": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "valid_from": {
+          "$ref": "#/$defs/time"
+        },
+        "valid_until": {
+          "$ref": "#/$defs/time"
+        },
+        "terms_digest": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "required": [
+        "id",
+        "low",
+        "high",
+        "valid_from",
+        "valid_until",
+        "terms_digest"
+      ],
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "dr/policy-0.1"
+        },
+        "scope": {
+          "$ref": "#/$defs/id"
+        },
+        "unit": {
+          "$ref": "#/$defs/id"
+        },
+        "key_types": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "text",
+              "uint"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "start": {
+          "$ref": "#/$defs/time"
+        },
+        "end": {
+          "$ref": "#/$defs/time"
+        },
+        "registry_complete": {
+          "type": "boolean"
+        },
+        "external_cap": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/decision"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "type",
+        "scope",
+        "unit",
+        "key_types",
+        "start",
+        "end",
+        "registry_complete",
+        "external_cap",
+        "decisions"
+      ],
+      "additionalProperties": false
+    },
+    "version": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "mismatches": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 0,
+              "maxItems": 32
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "decision",
+        "units",
+        "at",
+        "mismatches"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "mismatches": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "record": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "basis": {
+          "enum": [
+            "unverified",
+            "occurred",
+            "exhaustive"
+          ]
+        },
+        "bound_to": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/version"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "key",
+        "basis",
+        "bound_to",
+        "versions"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "const": "exhaustive"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "versions": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "unverified",
+                  "exhaustive"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "bound_to": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "observation": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "dr/observation-0.1"
+        },
+        "policy_digest": {
+          "$ref": "#/$defs/hash"
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "checked_at": {
+          "$ref": "#/$defs/time"
+        },
+        "closed": {
+          "type": "boolean"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "type",
+        "policy_digest",
+        "source",
+        "checked_at",
+        "closed",
+        "records"
+      ],
+      "additionalProperties": false
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "dr/input-0.1"
+        },
+        "policy": {
+          "$ref": "#/$defs/policy"
+        },
+        "observation": {
+          "$ref": "#/$defs/observation"
+        }
+      },
+      "required": [
+        "format",
+        "policy",
+        "observation"
+      ],
+      "additionalProperties": false
+    },
+    "packet": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "dr/signed-0.1"
+        },
+        "input": {
+          "$ref": "#/$defs/input"
+        },
+        "policy_signature": {
+          "type": "string",
+          "minLength": 128,
+          "maxLength": 128,
+          "pattern": "^[0-9a-f]{128}$"
+        },
+        "observation_signature": {
+          "type": "string",
+          "minLength": 128,
+          "maxLength": 128,
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      },
+      "required": [
+        "format",
+        "input",
+        "policy_signature",
+        "observation_signature"
+      ],
+      "additionalProperties": false
+    },
+    "trust": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "dr/trust-0.1"
+        },
+        "issuer_key": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "observer_key": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policy_digest": {
+          "$ref": "#/$defs/hash"
+        },
+        "packet_digest": {
+          "$ref": "#/$defs/hash"
+        },
+        "review_at": {
+          "$ref": "#/$defs/time"
+        }
+      },
+      "required": [
+        "format",
+        "issuer_key",
+        "observer_key",
+        "policy_digest",
+        "packet_digest",
+        "review_at"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -5,7 +5,7 @@ Your system keeps a record that shows whether something happened. You want that 
 Asking an observer needs the MCP extra:
 
 ```sh
-python -m pip install "mcp-handoff-ledger[mcp] @ https://github.com/playb0t/mcp-handoff-ledger/releases/download/v0.6.1/mcp_handoff_ledger-0.6.1-py3-none-any.whl"
+python -m pip install "mcp-handoff-ledger[mcp] @ https://github.com/playb0t/mcp-handoff-ledger/releases/download/v0.7.0/mcp_handoff_ledger-0.7.0-py3-none-any.whl"
 ```
 
 ## 1. Make three decisions

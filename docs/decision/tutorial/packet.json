@@ -1,0 +1,70 @@
+{
+  "format": "dr/signed-0.1",
+  "input": {
+    "format": "dr/input-0.1",
+    "policy": {
+      "type": "dr/policy-0.1",
+      "scope": "tutorial",
+      "unit": "parcel",
+      "key_types": [
+        "text",
+        "uint"
+      ],
+      "start": "2026-12-22T08:00:00Z",
+      "end": "2026-12-22T09:00:00Z",
+      "registry_complete": true,
+      "external_cap": null,
+      "decisions": [
+        {
+          "id": "A",
+          "low": 1,
+          "high": 1,
+          "valid_from": "2026-12-22T08:00:00Z",
+          "valid_until": "2026-12-22T09:00:00Z",
+          "terms_digest": "sha256:3b58064a33d6a9a380a799c3612162bdf4f06f8cb4e374844e8c3fd348b05509"
+        },
+        {
+          "id": "B",
+          "low": 1,
+          "high": 1,
+          "valid_from": "2026-12-22T08:00:00Z",
+          "valid_until": "2026-12-22T09:00:00Z",
+          "terms_digest": "sha256:4e2a5751887d2bfa6c2b17ac927c0473724018b6b7fae0ec832579d31ad2964b"
+        }
+      ]
+    },
+    "observation": {
+      "type": "dr/observation-0.1",
+      "source": "reader",
+      "closed": true,
+      "checked_at": "2026-12-22T09:01:00Z",
+      "policy_digest": "sha256:447e072e011dd66f60558ca55026367ee6016c252afab9cc100cea085eb3b942",
+      "records": [
+        {
+          "key": [
+            "Отдел & <A>/01",
+            7
+          ],
+          "basis": "exhaustive",
+          "bound_to": null,
+          "versions": [
+            {
+              "decision": "A",
+              "units": 1,
+              "at": "2026-12-22T08:00:00Z",
+              "mismatches": []
+            },
+            {
+              "decision": "B",
+              "units": 1,
+              "at": "2026-12-22T08:00:00Z",
+              "mismatches": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "policy_signature": "6655c547050fddc50fdd73ce345b0895027dc75071093565f7fd773788bedad22dc0c896e26cf3d182e382db954e0a4d17f44ad2015aaf8eb86ee5a365b3370f",
+  "observation_signature": "04f635e9110965abcd3a925298533d475a7fc65600f0232c297dd05d9b1173670a6a681d597aeab30d4c821c9306be43b8356052fc09ce03f5d1cc77e562540d"
+}

@@ -1,0 +1,43 @@
+{
+  "format": "dr/result-0.1",
+  "input_digest": "sha256:dfd5fa09d45ee43523c171921f763c0c350cb1cf009b5abbb449997352e005f6",
+  "verdict": "discrepancy",
+  "scope": {
+    "count": 1,
+    "minimum": 1,
+    "maximum": 1
+  },
+  "scope_cap": 2,
+  "minimum_excess": null,
+  "decisions": [
+    {
+      "id": "A",
+      "verdict": "unknown",
+      "quantity": {
+        "count": null,
+        "minimum": null,
+        "maximum": 1
+      }
+    },
+    {
+      "id": "B",
+      "verdict": "unknown",
+      "quantity": {
+        "count": null,
+        "minimum": null,
+        "maximum": 1
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "key": [
+        "Отдел & <A>/01",
+        7
+      ],
+      "flags": [
+        "conflict"
+      ]
+    }
+  ]
+}

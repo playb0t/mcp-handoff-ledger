@@ -83,6 +83,12 @@ def parser() -> argparse.ArgumentParser:
     collect.add_argument("--observer", help="observer to ask, when the effect's profile lists several")
     collect.add_argument("server", nargs=argparse.REMAINDER, help="-- PROGRAM ARG ...")
     queue.configure(commands.add_parser("queue", help="manage a local case queue and transfer custody"))
+    reconcile = commands.add_parser("reconcile", help="evaluate a Decision Reconciliation v0.1 document (experimental)")
+    reconcile.add_argument("document", type=Path)
+    mode = reconcile.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--core", action="store_true", help="explicitly trust unsigned, normalized input")
+    mode.add_argument("--trust", type=Path, help="verify a signed packet against independent trust data")
+    reconcile.add_argument("--require-conforms", action="store_true", help="exit 3 unless the verdict is conforms")
     return root
 
 
@@ -128,6 +134,21 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="backslashreplace")
     try:
+        if args.command == "reconcile":
+            from .codec import MAX_BYTES
+            from .decision import reconcile_core, reconcile_signed
+
+            with args.document.open("rb") as stream:
+                data = stream.read(MAX_BYTES + 1)
+            if args.core:
+                result = reconcile_core(data)
+            else:
+                with args.trust.open("rb") as stream:
+                    result = reconcile_signed(data, stream.read(MAX_BYTES + 1))
+            print(json.dumps(result, sort_keys=True, ensure_ascii=True))
+            if "error" in result:
+                return 1
+            return 3 if args.require_conforms and result["verdict"] != "conforms" else 0
         if args.command == "example":
             folder = Path(__file__).parent / "samples"
             pins = read(folder / "pins.json")[args.window]

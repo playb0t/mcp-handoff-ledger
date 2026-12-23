@@ -12,6 +12,7 @@ Everything goes through one command, `handoff-ledger`. This page lists its subco
 | [`collect`](#collect) | asks an observer and adds its receipt to a case |
 | [`merge`](#merge) | joins several copies of one case |
 | [`review`](#review) | checks a case and prints the answers |
+| [`reconcile`](../decision/README.md) | evaluates a separate Decision Reconciliation v0.1 document (experimental) |
 | [`serve`](#serve) | offers a case to an MCP client, read-only |
 | [`queue`](#queue) | keeps track of who holds which case |
 

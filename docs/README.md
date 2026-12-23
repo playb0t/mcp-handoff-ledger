@@ -14,6 +14,10 @@ Pick the line that describes you.
 - [How a case works](concepts.md): the words, one case from end to end, outcomes and statuses
 - [Why track the effects separately?](design.md): the reasoning, and what existing tools already cover
 
+## Decision Reconciliation
+
+- [Check fulfillment of decisions](decision/README.md) with the experimental `reconcile` command.
+
 ## Do
 
 - [Receive a case](receive-a-case.md): check it, decide, take it over, pass it on

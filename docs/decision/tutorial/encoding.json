@@ -1,0 +1,13 @@
+{
+  "value": {
+    "z": "<>&/\\\"éЯ🚚  ",
+    "a": [
+      0,
+      2147483647,
+      true,
+      null
+    ]
+  },
+  "canonical_utf8_hex": "7b2261223a5b302c323134373438333634372c747275652c6e756c6c5d2c227a223a223c3e262f5c5c5c22c3a9d0aff09f9a9ae280a8e280a9227d",
+  "digest": "sha256:fde728ac3d70a3cfabf6feb4a2d142122d194feb4cc79c3d48a67fbe4b670c22"
+}
